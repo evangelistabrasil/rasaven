@@ -1,0 +1,165 @@
+// Rasaven — acesso aos dados (Firebase ou modo demonstração). Made by Evangelista PS
+import { firebaseConfig, EMAIL_DONA, SENHA_DEMO } from "./config.js";
+
+export const modoDemo = !firebaseConfig.apiKey;
+export const CATEGORIAS = { perfumes: "Perfumes", moda: "Moda", calcados: "Calçados" };
+
+// ---------------- modo demonstração (tudo fica neste navegador) ----------------
+const CHAVE = "rasaven-demo";
+const EXEMPLOS = [
+  { id: "ex1", nome: "[NOME DO PERFUME]", detalhe: "100 ml", categoria: "perfumes", preco: 0, foto: "img/exemplo-perfume-100.webp", destaque: true, visivel: true, descricao: "", ordem: 1 },
+  { id: "ex2", nome: "[NOME DA PEÇA]", detalhe: "", categoria: "moda", preco: 0, foto: "img/exemplo-moda.webp", destaque: true, visivel: true, descricao: "", ordem: 2 },
+  { id: "ex3", nome: "[NOME DO CALÇADO]", detalhe: "", categoria: "calcados", preco: 0, foto: "img/exemplo-calcado.webp", destaque: true, visivel: true, descricao: "", ordem: 3 },
+  { id: "ex4", nome: "[NOME DO PERFUME]", detalhe: "50 ml", categoria: "perfumes", preco: 0, foto: "img/exemplo-perfume-50.webp", destaque: true, visivel: true, descricao: "", ordem: 4 }
+];
+const demoLer = () => {
+  try { const d = JSON.parse(localStorage.getItem(CHAVE)); if (d && d.produtos) return d; } catch (e) {}
+  return { produtos: EXEMPLOS.map(p => ({ ...p, criadoEm: Date.now() - p.ordem * 1000 })), loja: {}, news: [] };
+};
+const demoGravar = d => {
+  try { localStorage.setItem(CHAVE, JSON.stringify(d)); }
+  catch (e) { throw new Error("O navegador ficou sem espaço para o modo demonstração. Exclua alguns produtos de teste."); }
+};
+const blobParaDataURL = b => new Promise((ok, erro) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = erro; r.readAsDataURL(b); });
+const novoId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const ordenar = l => l.sort((a, b) => (b.criadoEm || 0) - (a.criadoEm || 0));
+
+// ---------------- Firebase (carregado só quando precisa) ----------------
+let fb = null, app = null;
+async function base(admin = false) {
+  if (fb && (!admin || fb.getAuth)) return fb;
+  fb = await import(admin ? "../vendor/firebase/admin.js" : "../vendor/firebase/site.js");
+  if (!app) app = fb.initializeApp(firebaseConfig);
+  return fb;
+}
+const tempo = v => (v && v.toMillis ? v.toMillis() : v || 0);
+
+// ================= leitura (site e painel) =================
+export async function lerProdutos({ todos = false } = {}) {
+  if (modoDemo) { const l = ordenar(demoLer().produtos); return todos ? l : l.filter(p => p.visivel !== false); }
+  const f = await base();
+  const snap = await f.getDocs(f.collection(f.getFirestore(app), "produtos"));
+  const l = ordenar(snap.docs.map(d => ({ id: d.id, ...d.data(), criadoEm: tempo(d.data().criadoEm) })));
+  return todos ? l : l.filter(p => p.visivel !== false);
+}
+export async function lerLoja() {
+  if (modoDemo) return demoLer().loja || {};
+  const f = await base();
+  const s = await f.getDoc(f.doc(f.getFirestore(app), "config", "loja"));
+  return s.exists() ? s.data() : {};
+}
+export async function assinarNewsletter(email) {
+  email = String(email || "").trim().toLowerCase();
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) || email.length > 120) throw new Error("E-mail inválido");
+  if (modoDemo) { const d = demoLer(); if (!d.news.some(n => n.email === email)) d.news.push({ email, criadoEm: Date.now() }); demoGravar(d); return; }
+  const f = await base();
+  await f.addDoc(f.collection(f.getFirestore(app), "newsletter"), { email, criadoEm: f.serverTimestamp() });
+}
+
+// ================= painel da dona =================
+let usuarioDemo = null; const ouvintes = [];
+export async function aoMudarUsuario(cb) {
+  if (modoDemo) { try { usuarioDemo = sessionStorage.getItem("rasaven-demo-login") ? { email: "demonstração" } : null; } catch (e) {} ouvintes.push(cb); cb(usuarioDemo); return; }
+  const f = await base(true);
+  f.onAuthStateChanged(f.getAuth(app), u => cb(u && (!EMAIL_DONA || u.email.toLowerCase() === EMAIL_DONA.toLowerCase()) ? u : null));
+}
+export async function entrar(email, senha) {
+  if (modoDemo) {
+    if (senha !== SENHA_DEMO) throw new Error("Senha incorreta");
+    usuarioDemo = { email: email || "demonstração" }; try { sessionStorage.setItem("rasaven-demo-login", "1"); } catch (e) {}
+    ouvintes.forEach(cb => cb(usuarioDemo)); return;
+  }
+  const f = await base(true);
+  if (EMAIL_DONA && email.trim().toLowerCase() !== EMAIL_DONA.toLowerCase()) throw new Error("Este e-mail não tem acesso ao painel");
+  try { await f.signInWithEmailAndPassword(f.getAuth(app), email.trim(), senha); }
+  catch (e) {
+    const c = e.code || "";
+    if (/invalid-credential|wrong-password|user-not-found|invalid-email/.test(c)) throw new Error("E-mail ou senha incorretos");
+    if (/too-many-requests/.test(c)) throw new Error("Muitas tentativas. Espere alguns minutos e tente de novo");
+    if (/network/.test(c)) throw new Error("Sem internet. Verifique a conexão");
+    throw new Error("Não foi possível entrar (" + c + ")");
+  }
+}
+export async function sair() {
+  if (modoDemo) { usuarioDemo = null; try { sessionStorage.removeItem("rasaven-demo-login"); } catch (e) {} ouvintes.forEach(cb => cb(null)); return; }
+  const f = await base(true); await f.signOut(f.getAuth(app));
+}
+export async function esqueciSenha(email) {
+  if (modoDemo) throw new Error("No modo demonstração a senha é: " + SENHA_DEMO);
+  const f = await base(true); await f.sendPasswordResetEmail(f.getAuth(app), email.trim());
+}
+
+// salva (cria ou altera) um produto. "imagens" = { foto: Blob, mini: Blob } já tratadas, ou null para manter as atuais.
+// As fotos ficam no próprio Firestore (plano grátis do Firebase, sem Storage):
+//   produtos/{id}.miniatura → foto pequena da vitrine;  fotos/{id}.foto → foto grande da página do produto.
+export async function salvarProduto(p, imagens) {
+  const dados = {
+    nome: String(p.nome || "").trim().slice(0, 120), detalhe: String(p.detalhe || "").trim().slice(0, 80),
+    categoria: CATEGORIAS[p.categoria] ? p.categoria : "perfumes",
+    preco: Math.max(0, Math.round((+p.preco || 0) * 100) / 100),
+    precoAntigo: p.precoAntigo ? Math.max(0, Math.round(+p.precoAntigo * 100) / 100) : null,
+    descricao: String(p.descricao || "").trim().slice(0, 2000),
+    destaque: !!p.destaque, visivel: p.visivel !== false
+  };
+  const foto = imagens ? await blobParaDataURL(imagens.foto) : null, mini = imagens ? await blobParaDataURL(imagens.mini) : null;
+  if (foto && foto.length > 950000) throw new Error("A foto ficou grande demais. Tente outra foto.");
+  if (modoDemo) {
+    const d = demoLer(); let alvo = p.id && d.produtos.find(x => x.id === p.id);
+    if (!alvo) { alvo = { id: novoId(), criadoEm: Date.now() }; d.produtos.push(alvo); }
+    Object.assign(alvo, dados, { atualizadoEm: Date.now() });
+    if (foto) { alvo.foto = foto; alvo.miniatura = mini; }
+    demoGravar(d); return alvo.id;
+  }
+  const f = await base(true), db = f.getFirestore(app);
+  const id = p.id || f.doc(f.collection(db, "produtos")).id;
+  const lote = f.writeBatch(db);
+  if (foto) { dados.miniatura = mini; dados.temFoto = true; lote.set(f.doc(db, "fotos", id), { foto }); }
+  dados.atualizadoEm = f.serverTimestamp();
+  if (!p.id) dados.criadoEm = f.serverTimestamp();
+  lote.set(f.doc(db, "produtos", id), dados, { merge: true });
+  await lote.commit();   // produto e foto são gravados juntos (ou nenhum dos dois)
+  return id;
+}
+// foto grande do produto (a vitrine usa só a miniatura)
+const cacheFotos = new Map();
+export async function lerFoto(p) {
+  if (!p) return null;
+  if (modoDemo || !p.temFoto) return p.foto || p.miniatura || null;
+  if (cacheFotos.has(p.id)) return cacheFotos.get(p.id);
+  const f = await base();
+  const s = await f.getDoc(f.doc(f.getFirestore(app), "fotos", p.id));
+  const url = s.exists() ? s.data().foto : p.miniatura;
+  cacheFotos.set(p.id, url); return url;
+}
+export async function alternarProduto(p, campo) {   // liga/desliga "visivel" ou "destaque"
+  const v = campo === "visivel" ? p.visivel === false : !p.destaque;
+  if (modoDemo) { const d = demoLer(), a = d.produtos.find(x => x.id === p.id); if (a) a[campo] = v; demoGravar(d); return v; }
+  const f = await base(true);
+  await f.updateDoc(f.doc(f.getFirestore(app), "produtos", p.id), { [campo]: v, atualizadoEm: f.serverTimestamp() });
+  return v;
+}
+export async function excluirProduto(p) {
+  if (modoDemo) { const d = demoLer(); d.produtos = d.produtos.filter(x => x.id !== p.id); demoGravar(d); return; }
+  const f = await base(true), db = f.getFirestore(app), lote = f.writeBatch(db);
+  lote.delete(f.doc(db, "produtos", p.id)); lote.delete(f.doc(db, "fotos", p.id));
+  await lote.commit();
+}
+export async function salvarLoja(loja) {
+  const limpo = {}; for (const [k, v] of Object.entries(loja)) limpo[k] = String(v || "").trim().slice(0, 300);
+  if (modoDemo) { const d = demoLer(); d.loja = limpo; demoGravar(d); return; }
+  const f = await base(true);
+  await f.setDoc(f.doc(f.getFirestore(app), "config", "loja"), limpo);
+}
+export async function lerNewsletter() {
+  if (modoDemo) return [...demoLer().news].reverse();
+  const f = await base(true);
+  const snap = await f.getDocs(f.collection(f.getFirestore(app), "newsletter"));
+  return snap.docs.map(d => ({ id: d.id, email: d.data().email, criadoEm: tempo(d.data().criadoEm) })).sort((a, b) => b.criadoEm - a.criadoEm);
+}
+export async function excluirEmail(n) {
+  if (modoDemo) { const d = demoLer(); d.news = d.news.filter(x => x.email !== n.email); demoGravar(d); return; }
+  const f = await base(true); await f.deleteDoc(f.doc(f.getFirestore(app), "newsletter", n.id));
+}
+
+export const reais = v => (+v || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+export const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));

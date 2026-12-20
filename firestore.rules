@@ -1,0 +1,37 @@
+rules_version = '2';
+// Rasaven — regras do banco de dados. Só a dona altera; todos podem ver os produtos.
+// O configurar-firebase.sh troca o e-mail abaixo pelo e-mail da dona.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function dona() {
+      return request.auth != null && request.auth.token.email != null
+        && request.auth.token.email.lower() == "evangelistaps@gmail.com";
+    }
+    match /produtos/{id} {
+      allow read: if true;
+      allow delete: if dona();
+      allow create, update: if dona()
+        && (!('miniatura' in request.resource.data) || request.resource.data.miniatura.size() < 300000);
+    }
+    // foto grande de cada produto (fica no banco, no plano grátis; o limite do Firestore é 1 MB por registro)
+    match /fotos/{id} {
+      allow read: if true;
+      allow delete: if dona();
+      allow create, update: if dona() && request.resource.data.foto is string
+        && request.resource.data.foto.size() < 1000000;
+    }
+    match /config/{doc} {
+      allow read: if true;
+      allow write: if dona();
+    }
+    // newsletter: qualquer visitante pode se cadastrar; só a dona vê e apaga a lista
+    match /newsletter/{id} {
+      allow create: if request.resource.data.keys().hasOnly(['email', 'criadoEm'])
+        && request.resource.data.email is string
+        && request.resource.data.email.size() <= 120
+        && request.resource.data.email.matches('^[^@\\s]+@[^@\\s]+[.][^@\\s]+$')
+        && request.resource.data.criadoEm == request.time;
+      allow read, delete: if dona();
+    }
+  }
+}

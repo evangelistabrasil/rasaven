@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rasaven — Perfumes, Moda e Calçados</title>
+<meta name="description" content="Rasaven: perfumes, moda e calçados.">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="icon" href="img/logo-simbolo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+<div class="pagina">
+
+<div class="aviso-topo" data-loja="aviso">Frete grátis acima de [VALOR] · Pague com Pix ou cartão em até [N]x sem juros</div>
+
+<header class="topo">
+<div class="topo-in">
+<a href="#inicio" class="marca" aria-label="Rasaven, página inicial"><img src="img/logo-simbolo.png" alt="" aria-hidden="true" class="marca-simbolo"><img src="img/logo-nome.png" alt="Rasaven" class="marca-nome"></a>
+<nav class="nav" aria-label="Seções da loja">
+<a href="#produtos" data-cat="perfumes">Perfumes</a><a href="#produtos" data-cat="moda">Moda</a><a href="#produtos" data-cat="calcados">Calçados</a><a href="#destaques">Novidades</a><a href="#contato">Contato</a>
+</nav>
+<div class="icones">
+<button type="button" class="ico" id="btBusca" aria-label="Buscar" aria-expanded="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg></button>
+<button type="button" class="ico" id="btSacola" aria-label="Sacola de compras"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 8h14l-1 13H6z"></path><path d="M9 8V6a3 3 0 0 1 6 0v2"></path></svg><span class="conta-sacola" id="contaSacola" hidden>0</span></button>
+</div>
+</div>
+<div class="busca" id="caixaBusca" hidden>
+<label for="campoBusca" class="so-leitor">Buscar produtos</label>
+<input id="campoBusca" type="search" placeholder="Buscar perfumes, roupas, calçados…" autocomplete="off">
+</div>
+</header>
+
+<section id="inicio" class="capa">
+<div class="capa-txt">
+<p class="sobretitulo">Perfumes · Moda · Calçados</p>
+<h1>Elegância que se sente, se veste e se calça.</h1>
+<p class="capa-p">Fragrâncias marcantes, roupas com caimento impecável e calçados para todos os momentos — tudo escolhido a dedo para você.</p>
+<div class="botoes">
+<a href="#destaques" class="bt">Ver coleção</a>
+<a href="#produtos" data-cat="perfumes" class="bt bt-contorno">Perfumaria</a>
+</div>
+</div>
+<div class="capa-img"><img src="img/capa.webp" alt="Rasaven — Perfumes, Fashion, Shoes" width="1535" height="469"></div>
+</section>
+
+<section class="colecoes">
+<div class="titulo-secao">
+<p class="sobretitulo">Nossas coleções</p>
+<h2>Escolha o seu estilo</h2>
+<div class="ornamento" aria-hidden="true"><span></span><i></i><span></span></div>
+</div>
+<div class="grade-cat">
+<a id="perfumes" class="card-cat" href="#produtos" data-cat="perfumes"><img src="img/cat-perfumes.webp" alt="Frascos de perfume" loading="lazy"><div><span>Perfumes</span><em>Explorar →</em></div></a>
+<a id="moda" class="card-cat" href="#produtos" data-cat="moda"><img src="img/cat-moda.webp" alt="Arara com roupas" loading="lazy"><div><span>Moda</span><em>Explorar →</em></div></a>
+<a id="calcados" class="card-cat" href="#produtos" data-cat="calcados"><img src="img/cat-calcados.webp" alt="Sapatos de salto nude" loading="lazy"><div><span>Calçados</span><em>Explorar →</em></div></a>
+</div>
+</section>
+
+<section id="destaques" class="faixa-creme">
+<div class="largura">
+<div class="cab-lista">
+<div><p class="sobretitulo">Novidades</p><h2>Destaques da semana</h2></div>
+<a href="#produtos" data-cat="" class="link-sub">Ver todos os produtos</a>
+</div>
+<div class="grade-prod" id="gradeDestaques" aria-live="polite"><p class="carregando">Carregando…</p></div>
+</div>
+</section>
+
+<section id="produtos" class="largura secao-produtos">
+<div class="cab-lista">
+<div><p class="sobretitulo">Loja</p><h2 id="tituloCatalogo">Todos os produtos</h2></div>
+</div>
+<div class="chips" role="tablist" aria-label="Filtrar por categoria">
+<button type="button" class="chip on" data-filtro="" role="tab" aria-selected="true">Todos</button>
+<button type="button" class="chip" data-filtro="perfumes" role="tab" aria-selected="false">Perfumes</button>
+<button type="button" class="chip" data-filtro="moda" role="tab" aria-selected="false">Moda</button>
+<button type="button" class="chip" data-filtro="calcados" role="tab" aria-selected="false">Calçados</button>
+</div>
+<div class="grade-prod" id="gradeCatalogo" aria-live="polite"></div>
+</section>
+
+<section class="largura banner-sec">
+<div class="banner">
+<img src="img/banner-perfumaria.webp" alt="Frasco de perfume com tampa dourada">
+<div class="banner-txt">
+<p class="sobretitulo">Perfumaria</p>
+<h2>Fragrâncias que contam a sua história</h2>
+<p>Notas florais, amadeiradas e orientais para o dia a dia e para ocasiões especiais. Peça uma amostra e descubra o seu perfume.</p>
+<a href="#produtos" data-cat="perfumes" class="bt">Conhecer a perfumaria</a>
+</div>
+</div>
+</section>
+
+<section class="largura vantagens">
+<div class="vant"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#8A6420" stroke-width="1.5" aria-hidden="true"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7z"></path><circle cx="7" cy="18" r="1.8"></circle><circle cx="17" cy="18" r="1.8"></circle></svg><div><strong>Entrega rápida</strong><span data-loja="regioes" data-pre="Envio para ">Envio para [REGIÕES]</span></div></div>
+<div class="vant"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#8A6420" stroke-width="1.5" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="2"></rect><path d="M3 10h18"></path></svg><div><strong>Pagamento seguro</strong><span data-loja="pagamento">Pix, cartão e boleto</span></div></div>
+<div class="vant"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#8A6420" stroke-width="1.5" aria-hidden="true"><path d="M4 12a8 8 0 0 1 14-5l2 2M20 12a8 8 0 0 1-14 5l-2-2"></path><path d="M20 4v5h-5M4 20v-5h5"></path></svg><div><strong>Troca fácil</strong><span data-loja="diasTroca" data-pre="Até " data-pos=" dias para trocar">Até [N] dias para trocar</span></div></div>
+<div class="vant"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#8A6420" stroke-width="1.5" aria-hidden="true"><path d="M4 20l1.5-4A8 8 0 1 1 9 19.5z"></path></svg><div><strong>Atendimento no WhatsApp</strong><span data-loja="whatsapp" data-pre="Fale com a gente: ">Fale com a gente: [NÚMERO]</span></div></div>
+</section>
+
+<section class="faixa-creme">
+<div class="news">
+<h2>Receba as novidades em primeira mão</h2>
+<div class="ornamento" aria-hidden="true"><span></span><i></i><span></span></div>
+<p>Lançamentos, promoções e dicas de estilo no seu e-mail.</p>
+<form id="formNews">
+<label for="email-news" class="so-leitor">Seu e-mail</label>
+<input id="email-news" type="email" placeholder="Seu e-mail" required maxlength="120" autocomplete="email">
+<button type="submit">Quero receber</button>
+</form>
+<p class="news-msg" id="newsMsg" role="status"></p>
+</div>
+</section>
+
+<footer id="contato" class="rodape">
+<div class="rodape-in">
+<div class="col"><img src="img/logo-nome.png" alt="Rasaven" class="rodape-logo" loading="lazy"><span>Perfumes · Fashion · Shoes</span></div>
+<div class="col"><strong>Loja</strong><a href="#produtos" data-cat="perfumes">Perfumes</a><a href="#produtos" data-cat="moda">Moda</a><a href="#produtos" data-cat="calcados">Calçados</a><a href="#destaques">Novidades</a></div>
+<div class="col"><strong>Ajuda</strong><a href="#contato">Trocas e devoluções</a><a href="#contato">Prazos de entrega</a><a href="#contato">Política de privacidade</a></div>
+<div class="col"><strong>Contato</strong><span data-loja="whatsapp" data-pre="WhatsApp: ">WhatsApp: [NÚMERO]</span><span data-loja="email">[E-MAIL]</span><span data-loja="endereco">[ENDEREÇO DA LOJA]</span><span data-loja="instagram" data-pre="Instagram: ">Instagram: [@PERFIL]</span></div>
+</div>
+<div class="rodape-fim"><span>© <span id="ano">2026</span> Rasaven. Todos os direitos reservados. · <span data-loja="cnpj" data-pre="CNPJ ">CNPJ [NÚMERO]</span></span><span>Made by Evangelista PS</span></div>
+</footer>
+
+</div>
+
+<!-- detalhe do produto -->
+<div class="modal" id="modalProduto" hidden role="dialog" aria-modal="true" aria-labelledby="mpNome">
+<div class="modal-fundo" data-fechar></div>
+<div class="modal-caixa">
+<button type="button" class="fechar" data-fechar aria-label="Fechar">×</button>
+<div class="mp">
+<img id="mpFoto" alt="">
+<div class="mp-txt">
+<p class="sobretitulo" id="mpCat"></p>
+<h2 id="mpNome"></h2>
+<p class="mp-det" id="mpDet"></p>
+<p class="mp-preco"><s id="mpAntigo"></s> <b id="mpPreco"></b></p>
+<p class="mp-desc" id="mpDesc"></p>
+<div class="mp-qtd"><span>Quantidade</span><button type="button" id="mpMenos" aria-label="Menos">−</button><b id="mpQtd">1</b><button type="button" id="mpMais" aria-label="Mais">+</button></div>
+<button type="button" class="bt" id="mpAdd">Adicionar à sacola</button>
+<a class="bt bt-contorno" id="mpZap" target="_blank" rel="noopener">Perguntar no WhatsApp</a>
+</div>
+</div>
+</div>
+</div>
+
+<!-- sacola -->
+<div class="gaveta" id="gaveta" hidden role="dialog" aria-modal="true" aria-labelledby="gvTitulo">
+<div class="modal-fundo" data-fechar></div>
+<aside class="gaveta-caixa">
+<div class="gv-cab"><h2 id="gvTitulo">Sua sacola</h2><button type="button" class="fechar" data-fechar aria-label="Fechar">×</button></div>
+<div class="gv-itens" id="gvItens"></div>
+<div class="gv-pe">
+<p class="gv-total"><span>Total</span><b id="gvTotal">R$ 0,00</b></p>
+<button type="button" class="bt bt-zap" id="gvFinalizar">Finalizar pelo WhatsApp</button>
+<p class="gv-nota">Você confirma o pedido, a entrega e o pagamento direto com a loja no WhatsApp.</p>
+</div>
+</aside>
+</div>
+
+<div class="aviso-flutuante" id="toast" role="status" aria-live="polite"></div>
+<script type="module" src="js/site.js"></script>
+</body>
+</html>

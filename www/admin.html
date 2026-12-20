@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Painel — Rasaven</title>
+<link rel="icon" href="img/logo-simbolo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/admin.css">
+</head>
+<body>
+
+<!-- entrada -->
+<main class="entrada" id="telaEntrar" hidden>
+<form class="cx-entrar" id="formEntrar" novalidate>
+<img src="img/logo-simbolo.png" alt="" class="ent-simbolo"><img src="img/logo-nome.png" alt="Rasaven" class="ent-nome">
+<h1>Painel da loja</h1>
+<p class="demo" id="avisoDemo" hidden>Modo demonstração: o Firebase ainda não foi configurado. Use qualquer e-mail e a senha <b>rasaven</b>. Os produtos ficam só neste navegador.</p>
+<label>E-mail<input type="email" id="entEmail" autocomplete="username" required></label>
+<label>Senha<span class="campo-senha"><input type="password" id="entSenha" autocomplete="current-password" required><button type="button" class="ver-senha" id="verSenha" aria-label="Mostrar senha">👁</button></span></label>
+<p class="erro" id="entErro" role="alert"></p>
+<button type="submit" class="bt" id="btEntrar">Entrar</button>
+<button type="button" class="link" id="btEsqueci">Esqueci a senha</button>
+<a href="./" class="link">← Voltar ao site</a>
+</form>
+</main>
+
+<!-- painel -->
+<div class="painel" id="telaPainel" hidden>
+<header class="p-topo">
+<a href="./" class="p-marca" title="Ver o site"><img src="img/logo-simbolo.png" alt=""><span>Rasaven <small>Painel</small></span></a>
+<nav class="abas" role="tablist">
+<button type="button" class="aba on" data-aba="produtos" role="tab" aria-selected="true">Produtos</button>
+<button type="button" class="aba" data-aba="loja" role="tab" aria-selected="false">Dados da loja</button>
+<button type="button" class="aba" data-aba="news" role="tab" aria-selected="false">Newsletter</button>
+</nav>
+<div class="p-acoes"><a href="./" target="_blank" rel="noopener" class="link">Ver site ↗</a><button type="button" class="link" id="btSair">Sair</button></div>
+</header>
+
+<section class="conteudo" id="abaProdutos">
+<div class="barra">
+<button type="button" class="bt" id="btNovo">+ Novo produto</button>
+<input type="search" id="filtroTexto" placeholder="Procurar produto…" aria-label="Procurar produto">
+<select id="filtroCat" aria-label="Categoria"><option value="">Todas as categorias</option><option value="perfumes">Perfumes</option><option value="moda">Moda</option><option value="calcados">Calçados</option></select>
+</div>
+<p class="resumo" id="resumo"></p>
+<div class="lista" id="lista"></div>
+</section>
+
+<section class="conteudo" id="abaLoja" hidden>
+<form class="form-loja" id="formLoja">
+<p class="dica">Estes textos aparecem no site. Deixe em branco o que ainda não tiver.</p>
+<label>Aviso no topo do site<input name="aviso" maxlength="200" placeholder="Frete grátis acima de R$ 299 · Pague com Pix ou cartão em até 6x sem juros"></label>
+<label>WhatsApp da loja (com DDD)<input name="whatsapp" maxlength="30" inputmode="tel" placeholder="(11) 99999-9999"><small>Os pedidos da sacola chegam neste número.</small></label>
+<label>E-mail de contato<input name="email" type="email" maxlength="120" placeholder="contato@rasaven.com.br"></label>
+<label>Endereço da loja<input name="endereco" maxlength="200" placeholder="Rua, número — bairro, cidade/UF"></label>
+<label>Instagram<input name="instagram" maxlength="60" placeholder="@rasaven"></label>
+<label>CNPJ<input name="cnpj" maxlength="25" placeholder="00.000.000/0001-00"></label>
+<label>Regiões de entrega<input name="regioes" maxlength="120" placeholder="todo o Brasil"></label>
+<label>Formas de pagamento<input name="pagamento" maxlength="120" placeholder="Pix, cartão e boleto"></label>
+<label>Dias para troca<input name="diasTroca" maxlength="5" inputmode="numeric" placeholder="7"></label>
+<button type="submit" class="bt">Salvar dados da loja</button>
+<p class="ok" id="lojaMsg" role="status"></p>
+</form>
+</section>
+
+<section class="conteudo" id="abaNews" hidden>
+<div class="barra"><button type="button" class="bt" id="btCopiar">Copiar todos os e-mails</button><button type="button" class="bt bt2" id="btCsv">Baixar planilha (CSV)</button></div>
+<p class="resumo" id="newsResumo"></p>
+<ul class="news-lista" id="newsLista"></ul>
+</section>
+</div>
+
+<!-- editor de produto -->
+<div class="janela" id="editor" hidden role="dialog" aria-modal="true" aria-labelledby="edTitulo">
+<form class="ed" id="formProduto" novalidate>
+<div class="ed-cab"><h2 id="edTitulo">Novo produto</h2><button type="button" class="fechar" id="edFechar" aria-label="Fechar">×</button></div>
+<div class="ed-corpo">
+<div class="ed-foto">
+<div class="fotos" id="fotos">
+<figure><figcaption>Antes</figcaption><div class="moldura" id="fotoAntes"><span>Sem foto</span></div></figure>
+<figure><figcaption>Depois (IA)</figcaption><div class="moldura" id="fotoDepois"><span>—</span></div></figure>
+</div>
+<p class="progresso" id="iaMsg" role="status" aria-live="polite"></p>
+<div class="barra-ia" id="iaBarra" hidden><i></i></div>
+<label class="bt bt-foto"><input type="file" id="arquivo" accept="image/*" hidden>📷 Escolher ou tirar foto</label>
+<fieldset class="opcoes" id="opcoes" disabled>
+<legend>A IA vai…</legend>
+<label class="ck"><input type="checkbox" id="opFundo" checked> Tirar o fundo</label>
+<div class="fundos" role="radiogroup" aria-label="Cor do fundo">
+<label title="Branco"><input type="radio" name="fundo" value="#FFFFFF" checked><i style="background:#FFFFFF"></i></label>
+<label title="Creme Rasaven"><input type="radio" name="fundo" value="#FBF6EC"><i style="background:#FBF6EC"></i></label>
+<label title="Areia"><input type="radio" name="fundo" value="#F4EDE1"><i style="background:#F4EDE1"></i></label>
+<label title="Cinza claro"><input type="radio" name="fundo" value="#F2F2F2"><i style="background:#F2F2F2"></i></label>
+</div>
+<label class="ck"><input type="checkbox" id="opSombra" checked> Sombra suave embaixo</label>
+<label class="ck"><input type="checkbox" id="opLuz" checked> Acertar luz e cor</label>
+<label class="ck"><input type="checkbox" id="opNitidez" checked> Mais nitidez</label>
+</fieldset>
+<div class="usar" id="usar" hidden role="radiogroup" aria-label="Qual foto usar">
+<label><input type="radio" name="usar" value="ia" checked> Usar a foto tratada</label>
+<label><input type="radio" name="usar" value="original"> Usar a original</label>
+</div>
+</div>
+<div class="ed-campos">
+<label>Nome do produto *<input id="pNome" required maxlength="120" placeholder="Ex.: Eau de Parfum Ouro"></label>
+<label>Detalhe<input id="pDetalhe" maxlength="80" placeholder="Ex.: 100 ml · Tam. P, M e G · Nº 34 ao 39"></label>
+<label>Categoria *<select id="pCat"><option value="perfumes">Perfumes</option><option value="moda">Moda</option><option value="calcados">Calçados</option></select></label>
+<div class="duas">
+<label>Preço (R$) *<input id="pPreco" inputmode="decimal" placeholder="199,90"></label>
+<label>Preço antigo (R$)<input id="pAntigo" inputmode="decimal" placeholder="opcional"><small>Preencha para mostrar “Oferta”.</small></label>
+</div>
+<label>Descrição<textarea id="pDesc" rows="5" maxlength="2000" placeholder="Notas, tecido, medidas, cuidados…"></textarea></label>
+<label class="ck"><input type="checkbox" id="pDestaque"> Mostrar em “Destaques da semana”</label>
+<label class="ck"><input type="checkbox" id="pVisivel" checked> Visível no site</label>
+</div>
+</div>
+<div class="ed-pe"><p class="erro" id="edErro" role="alert"></p><button type="button" class="bt bt2" id="edCancelar">Cancelar</button><button type="submit" class="bt" id="edSalvar">Salvar produto</button></div>
+</form>
+</div>
+
+<div class="aviso-flutuante" id="toast" role="status" aria-live="polite"></div>
+<script type="module" src="js/admin.js"></script>
+</body>
+</html>

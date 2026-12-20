@@ -1,0 +1,1 @@
+import{C as e,G as o,H as t,I as r,J as i,K as c,L as p,P as m}from"./comum-JCAHL6IS.js";export{m as addDoc,o as collection,t as doc,c as getDoc,p as getDocs,i as getFirestore,e as initializeApp,r as serverTimestamp};

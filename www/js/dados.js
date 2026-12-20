@@ -9,10 +9,10 @@ export const CATEGORIAS = { perfumes: "Perfumes", moda: "Moda", calcados: "Calç
 // ---------------- modo demonstração (tudo fica neste navegador) ----------------
 const CHAVE = "rasaven-demo";
 const EXEMPLOS = [
-  { id: "ex1", nome: "[NOME DO PERFUME]", detalhe: "100 ml", categoria: "perfumes", preco: 0, foto: "img/exemplo-perfume-100.webp", destaque: true, visivel: true, descricao: "", ordem: 1 },
-  { id: "ex2", nome: "[NOME DA PEÇA]", detalhe: "", categoria: "moda", preco: 0, foto: "img/exemplo-moda.webp", destaque: true, visivel: true, descricao: "", ordem: 2 },
-  { id: "ex3", nome: "[NOME DO CALÇADO]", detalhe: "", categoria: "calcados", preco: 0, foto: "img/exemplo-calcado.webp", destaque: true, visivel: true, descricao: "", ordem: 3 },
-  { id: "ex4", nome: "[NOME DO PERFUME]", detalhe: "50 ml", categoria: "perfumes", preco: 0, foto: "img/exemplo-perfume-50.webp", destaque: true, visivel: true, descricao: "", ordem: 4 }
+  { id: "ex1", nome: "[NOME DO PERFUME]", detalhe: "100 ml", categoria: "perfumes", preco: 0, destaque: true, visivel: true, descricao: "", ordem: 1 },
+  { id: "ex2", nome: "[NOME DA PEÇA]", detalhe: "", categoria: "moda", preco: 0, destaque: true, visivel: true, descricao: "", ordem: 2 },
+  { id: "ex3", nome: "[NOME DO CALÇADO]", detalhe: "", categoria: "calcados", preco: 0, destaque: true, visivel: true, descricao: "", ordem: 3 },
+  { id: "ex4", nome: "[NOME DO PERFUME]", detalhe: "50 ml", categoria: "perfumes", preco: 0, destaque: true, visivel: true, descricao: "", ordem: 4 }
 ];
 const demoLer = () => {
   try { const d = JSON.parse(localStorage.getItem(CHAVE)); if (d && d.produtos) return d; } catch (e) {}

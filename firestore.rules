@@ -5,7 +5,7 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
     function dona() {
-      return request.auth != null && request.auth.uid == "pHLKlKN8pKTlEfALzdT20mzf7g03";
+      return request.auth != null && request.auth.uid == "UID_DA_DONA";
     }
     match /produtos/{id} {
       allow read: if true;

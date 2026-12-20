@@ -1,4 +1,4 @@
-// Rasaven — painel da dona. Made by Evangelista PS
+// painel da dona da loja (rasaven) - Made by Evangelista PS
 import { modoDemo, aoMudarUsuario, entrar, sair, esqueciSenha, trocarSenha, trocarEmail, lerProdutos, salvarProduto, excluirProduto, alternarProduto,
   lerLoja, salvarLoja, lerNewsletter, excluirEmail, CATEGORIAS, reais, esc } from "./dados.js";
 import { abrirFoto, tratarFoto, versaoOriginal, preCarregarIA, miniatura } from "./foto-ia.js";
@@ -7,7 +7,7 @@ const $ = (s, el = document) => el.querySelector(s);
 const toast = msg => { const t = $("#toast"); t.textContent = msg; t.classList.add("on"); clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove("on"), 2800); };
 let produtos = [];
 
-// ================= entrar / sair =================
+// ======= login e sair ========
 $("#avisoDemo").hidden = !modoDemo;
 $("#verSenha").onclick = () => { const i = $("#entSenha"), ver = i.type === "password"; i.type = ver ? "text" : "password"; $("#verSenha").setAttribute("aria-label", ver ? "Esconder senha" : "Mostrar senha"); };
 $("#formEntrar").addEventListener("submit", async e => {
@@ -29,7 +29,7 @@ $("#btEsqueci").onclick = async () => {
 };
 $("#btSair").onclick = () => sair();
 
-// ---------- minha conta: trocar e-mail e senha (dentro do painel) ----------
+// ---- minha conta, aqui ela troca email e senha sem sair do painel ----
 let usuarioAtual = null;
 const camposSenha = ["#tsAtual", "#tsNova", "#tsRepete", "#teSenha", "#teNovo"];
 function abaConta(qual) {
@@ -76,11 +76,11 @@ $("#formSenha").addEventListener("submit", async e => {
 aoMudarUsuario(u => {
   usuarioAtual = u;
   $("#telaEntrar").hidden = !!u; $("#telaPainel").hidden = !u;
-  if (u) { carregarProdutos(); setTimeout(preCarregarIA, 1500); }   // já vai baixando a IA enquanto a dona olha a lista
+  if (u) { carregarProdutos(); setTimeout(preCarregarIA, 1500); }   // ja deixa a IA baixando enquanto ela ve a lista, ai nao demora depois
   else setTimeout(() => $("#entEmail").focus(), 50);
 });
 
-// ================= abas =================
+// ======= abas =======
 document.querySelectorAll(".aba").forEach(a => a.addEventListener("click", () => {
   document.querySelectorAll(".aba").forEach(b => { b.classList.toggle("on", b === a); b.setAttribute("aria-selected", b === a); });
   $("#abaProdutos").hidden = a.dataset.aba !== "produtos"; $("#abaLoja").hidden = a.dataset.aba !== "loja"; $("#abaNews").hidden = a.dataset.aba !== "news";
@@ -88,7 +88,7 @@ document.querySelectorAll(".aba").forEach(a => a.addEventListener("click", () =>
   if (a.dataset.aba === "news") carregarNews();
 }));
 
-// ================= produtos =================
+// ======= produtos =======
 async function carregarProdutos() {
   $("#lista").innerHTML = `<p class="vazio">Carregando…</p>`;
   try { produtos = await lerProdutos({ todos: true }); desenharLista(); }
@@ -127,7 +127,7 @@ $("#lista").addEventListener("click", async e => {
   }
 });
 
-// ================= editor de produto + IA das fotos =================
+// ======= editor do produto + a IA das fotos (a parte mais chata kkk) =======
 let editando = null, entrada = null, fotoIA = null, fotoOrig = null, tratando = 0, alterado = false;
 const numero = s => { s = String(s || "").trim().replace(/[^\d,.]/g, ""); if (s.includes(",")) s = s.replace(/\./g, "").replace(",", "."); return s ? +s : 0; };
 const paraCampo = v => v ? String(v.toFixed(2)).replace(".", ",") : "";
@@ -213,7 +213,7 @@ $("#formProduto").addEventListener("submit", async e => {
   bt.disabled = false; bt.textContent = "Salvar produto";
 });
 
-// ================= dados da loja =================
+// ======= dados da loja (whats, insta, endereco etc) =======
 async function carregarLoja() {
   try { const l = await lerLoja(); for (const el of $("#formLoja").elements) if (el.name) el.value = l[el.name] || ""; }
   catch (e) { $("#lojaMsg").textContent = "Não foi possível carregar: " + e.message; }
@@ -227,7 +227,7 @@ $("#formLoja").addEventListener("submit", async e => {
   bt.disabled = false;
 });
 
-// ================= newsletter =================
+// ======= newsletter =======
 let emails = [];
 async function carregarNews() {
   $("#newsLista").innerHTML = "<li>Carregando…</li>";

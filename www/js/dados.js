@@ -1,12 +1,12 @@
-// Rasaven — acesso aos dados (Firebase ou modo demonstração). Made by Evangelista PS
+// tudo q le e grava dados passa por aqui (firebase ou modo demo) - Made by Evangelista PS
 import * as CFG from "./config.js";
 const { firebaseConfig, SENHA_DEMO } = CFG;
-const UID_DONA = CFG.UID_DONA || "";   // conta da dona (o e-mail pode mudar; o UID não)
+const UID_DONA = CFG.UID_DONA || "";   // conta da dona, o email pode mudar mas o UID nao
 
 export const modoDemo = !firebaseConfig.apiKey;
 export const CATEGORIAS = { perfumes: "Perfumes", moda: "Moda", calcados: "Calçados" };
 
-// ---------------- modo demonstração (tudo fica neste navegador) ----------------
+// -------- modo demo, fica tudo salvo no navegador mesmo --------
 const CHAVE = "rasaven-demo";
 const EXEMPLOS = [
   { id: "ex1", nome: "[NOME DO PERFUME]", detalhe: "100 ml", categoria: "perfumes", preco: 0, destaque: true, visivel: true, descricao: "", ordem: 1 },
@@ -26,7 +26,7 @@ const blobParaDataURL = b => new Promise((ok, erro) => { const r = new FileReade
 const novoId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 const ordenar = l => l.sort((a, b) => (b.criadoEm || 0) - (a.criadoEm || 0));
 
-// ---------------- Firebase (carregado só quando precisa) ----------------
+// -------- firebase, so carrega quando precisa pra nao pesar a pagina --------
 let fb = null, app = null;
 async function base(admin = false) {
   if (fb && (!admin || fb.getAuth)) return fb;
@@ -36,7 +36,7 @@ async function base(admin = false) {
 }
 const tempo = v => (v && v.toMillis ? v.toMillis() : v || 0);
 
-// ================= leitura (site e painel) =================
+// ======= leitura (usado no site e no painel) =======
 export async function lerProdutos({ todos = false } = {}) {
   if (modoDemo) { const l = ordenar(demoLer().produtos); return todos ? l : l.filter(p => p.visivel !== false); }
   const f = await base();
@@ -50,7 +50,7 @@ export async function lerLoja() {
   const s = await f.getDoc(f.doc(f.getFirestore(app), "config", "loja"));
   return s.exists() ? s.data() : {};
 }
-// notícias do robô (as mais novas primeiro)
+// noticias do robo, as mais novas primeiro
 export async function lerNoticias(qtd = 60) {
   if (modoDemo) return [];
   const f = await base();
@@ -65,7 +65,7 @@ export async function assinarNewsletter(email) {
   await f.addDoc(f.collection(f.getFirestore(app), "newsletter"), { email, criadoEm: f.serverTimestamp() });
 }
 
-// ================= painel da dona =================
+// ======= coisas do painel da dona =======
 let usuarioDemo = null; const ouvintes = [];
 export async function aoMudarUsuario(cb) {
   if (modoDemo) { try { usuarioDemo = sessionStorage.getItem("rasaven-demo-login") ? { email: "demonstração" } : null; } catch (e) {} ouvintes.push(cb); cb(usuarioDemo); return; }
@@ -94,8 +94,8 @@ export async function sair() {
   if (modoDemo) { usuarioDemo = null; try { sessionStorage.removeItem("rasaven-demo-login"); } catch (e) {} ouvintes.forEach(cb => cb(null)); return; }
   const f = await base(true); await f.signOut(f.getAuth(app));
 }
-// troca o e-mail da dona: o Firebase manda um link de confirmação para o e-mail NOVO;
-// o e-mail só muda depois que ela clicar nesse link (assim um erro de digitação não tranca o painel)
+// trocar email: o firebase manda um link pro email NOVO e so troca depois q ela clicar
+// assim se ela digitar errado nao fica trancada pra fora do painel
 export async function trocarEmail(novo, senha) {
   if (modoDemo) throw new Error("No modo demonstração não dá para trocar o e-mail");
   novo = String(novo || "").trim().toLowerCase();
@@ -116,7 +116,7 @@ export async function trocarEmail(novo, senha) {
     throw new Error("Não foi possível trocar o e-mail (" + c + ")");
   }
 }
-// troca a senha de quem está no painel (o Firebase pede a senha atual para confirmar que é a dona)
+// trocar senha, o firebase pede a senha atual antes pra confirmar q é ela mesma
 export async function trocarSenha(atual, nova) {
   if (modoDemo) throw new Error("No modo demonstração a senha é fixa: " + SENHA_DEMO);
   if (String(nova).length < 6) throw new Error("A senha nova precisa ter pelo menos 6 caracteres");
@@ -139,9 +139,9 @@ export async function esqueciSenha(email) {
   const f = await base(true); await f.sendPasswordResetEmail(f.getAuth(app), email.trim());
 }
 
-// salva (cria ou altera) um produto. "imagens" = { foto: Blob, mini: Blob } já tratadas, ou null para manter as atuais.
-// As fotos ficam no próprio Firestore (plano grátis do Firebase, sem Storage):
-//   produtos/{id}.miniatura → foto pequena da vitrine;  fotos/{id}.foto → foto grande da página do produto.
+// salva produto (novo ou editando). imagens = { foto, mini } ja tratadas, ou null pra manter as q tem
+// as fotos ficam no proprio firestore pq o storage pede plano pago (blaze)
+//   produtos/{id}.miniatura = foto pequena da vitrine,  fotos/{id}.foto = a foto grande
 export async function salvarProduto(p, imagens) {
   const dados = {
     nome: String(p.nome || "").trim().slice(0, 120), detalhe: String(p.detalhe || "").trim().slice(0, 80),
@@ -167,10 +167,10 @@ export async function salvarProduto(p, imagens) {
   dados.atualizadoEm = f.serverTimestamp();
   if (!p.id) dados.criadoEm = f.serverTimestamp();
   lote.set(f.doc(db, "produtos", id), dados, { merge: true });
-  await lote.commit();   // produto e foto são gravados juntos (ou nenhum dos dois)
+  await lote.commit();   // grava os dois juntos, se der erro nao grava nenhum
   return id;
 }
-// foto grande do produto (a vitrine usa só a miniatura)
+// foto grande, a vitrine so usa a miniatura
 const cacheFotos = new Map();
 export async function lerFoto(p) {
   if (!p) return null;
@@ -181,7 +181,7 @@ export async function lerFoto(p) {
   const url = s.exists() ? s.data().foto : p.miniatura;
   cacheFotos.set(p.id, url); return url;
 }
-export async function alternarProduto(p, campo) {   // liga/desliga "visivel" ou "destaque"
+export async function alternarProduto(p, campo) {   // liga e desliga visivel ou destaque
   const v = campo === "visivel" ? p.visivel === false : !p.destaque;
   if (modoDemo) { const d = demoLer(), a = d.produtos.find(x => x.id === p.id); if (a) a[campo] = v; demoGravar(d); return v; }
   const f = await base(true);

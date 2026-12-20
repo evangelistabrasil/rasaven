@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Rasaven — liga o robô de notícias: guarda as duas chaves como SEGREDOS no GitHub e roda a 1ª vez.
-# Uso: bash ligar-robo.sh ~/Downloads/rasaven-loja-firebase-adminsdk-xxxx.json
-# As chaves nunca entram no código nem no histórico do terminal. Made by Evangelista PS
+# liga o robo de noticias: salva as 2 chaves como secrets no github e roda a primeira vez
+# como usa: bash ligar-robo.sh ~/Downloads/rasaven-loja-firebase-adminsdk-xxxx.json
+# as chaves nao vao pro codigo nem ficam no historico do terminal - Made by Evangelista PS
 set -euo pipefail
 cd "$(dirname "$0")"
 REPO="evangelistabrasil/rasaven"

@@ -1,4 +1,4 @@
-// Rasaven — vitrine. Made by Evangelista PS
+// vitrine da loja - Made by Evangelista PS
 import { lerProdutos, lerLoja, lerFoto, lerNoticias, assinarNewsletter, CATEGORIAS, modoDemo, reais, esc } from "./dados.js";
 
 const $ = (s, el = document) => el.querySelector(s);
@@ -8,7 +8,7 @@ let produtos = [], loja = {}, filtro = "", busca = "";
 const toast = msg => { const t = $("#toast"); t.textContent = msg; t.classList.add("on"); clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove("on"), 2600); };
 $("#ano").textContent = new Date().getFullYear();
 
-// ---------- dados da loja (textos editáveis no painel) ----------
+// ------ dados da loja (ela edita esses textos no painel) ------
 const soNumeros = s => String(s || "").replace(/\D/g, "");
 function aplicarLoja() {
   document.querySelectorAll("[data-loja]").forEach(el => {
@@ -18,11 +18,11 @@ function aplicarLoja() {
 }
 const linkZap = texto => {
   let n = soNumeros(loja.whatsapp);
-  if (n && n.length <= 11) n = "55" + n;   // número brasileiro sem o código do país
+  if (n && n.length <= 11) n = "55" + n;   // numero do brasil sem o 55 na frente
   return n ? `https://wa.me/${n}?text=${encodeURIComponent(texto)}` : null;
 };
 
-// ---------- cartões de produto ----------
+// ------ cards dos produtos ------
 const precoHTML = p => p.preco > 0 ? `${p.precoAntigo > p.preco ? `<s>${reais(p.precoAntigo)}</s>` : ""}${reais(p.preco)}` : (modoDemo ? "[PREÇO]" : "Consulte");
 const titulo = p => p.nome + (p.detalhe ? " · " + p.detalhe : "");
 const cartao = p => `<article class="prod">
@@ -48,7 +48,7 @@ const filtrar = cat => { filtro = cat; desenhar(); };
 document.querySelectorAll(".chip[data-filtro]").forEach(c => c.addEventListener("click", () => filtrar(c.dataset.filtro)));
 document.addEventListener("click", e => { const a = e.target.closest("a[data-cat]"); if (a) filtrar(a.dataset.cat); });
 
-// ---------- busca ----------
+// ------ busca ------
 $("#btBusca").addEventListener("click", () => {
   const cx = $("#caixaBusca"), abrir = cx.hidden; cx.hidden = !abrir; $("#btBusca").setAttribute("aria-expanded", abrir);
   if (abrir) $("#campoBusca").focus(); else { busca = ""; $("#campoBusca").value = ""; desenhar(); }
@@ -58,20 +58,20 @@ $("#campoBusca").addEventListener("input", e => {
   clearTimeout(tb); tb = setTimeout(() => { busca = e.target.value.trim(); filtro = ""; desenhar(); if (busca) $("#produtos").scrollIntoView({ behavior: "smooth" }); }, 250);
 });
 
-// ---------- janelas ----------
+// ------ janelas (modal e sacola) ------
 let focoAntes = null;
 const abrirJanela = el => { focoAntes = document.activeElement; el.hidden = false; document.body.style.overflow = "hidden"; const f = el.querySelector(".fechar"); if (f) f.focus(); };
 const fecharJanela = el => { el.hidden = true; document.body.style.overflow = ""; if (focoAntes) focoAntes.focus(); };
 document.querySelectorAll(".modal,.gaveta").forEach(m => m.addEventListener("click", e => { if (e.target.closest("[data-fechar]")) fecharJanela(m); }));
 addEventListener("keydown", e => { if (e.key === "Escape") document.querySelectorAll(".modal:not([hidden]),.gaveta:not([hidden])").forEach(fecharJanela); });
 
-// ---------- detalhe do produto ----------
+// ------ detalhe do produto ------
 let atual = null, qtd = 1;
 function verProduto(id) {
   const p = produtos.find(x => x.id === id); if (!p) return;
   atual = p; qtd = 1;
   $("#mpFoto").src = p.miniatura || p.foto || "img/logo-simbolo.png"; $("#mpFoto").alt = p.nome;
-  lerFoto(p).then(url => { if (url && atual === p) $("#mpFoto").src = url; }).catch(() => {});   // troca pela foto grande
+  lerFoto(p).then(url => { if (url && atual === p) $("#mpFoto").src = url; }).catch(() => {});   // depois troca pela foto grande qdo carregar
   $("#mpCat").textContent = CATEGORIAS[p.categoria] || "";
   $("#mpNome").textContent = p.nome; $("#mpDet").textContent = p.detalhe || ""; $("#mpDet").hidden = !p.detalhe;
   $("#mpPreco").innerHTML = p.preco > 0 ? reais(p.preco) : (modoDemo ? "[PREÇO]" : "Consulte");
@@ -89,7 +89,7 @@ document.addEventListener("click", e => {
   const a = e.target.closest("[data-add]"); if (a) adicionar(a.dataset.add, 1);
 });
 
-// ---------- sacola (fica guardada no navegador do cliente) ----------
+// ------ sacola, fica salva no navegador do cliente ------
 let sacola = [];
 try { sacola = JSON.parse(localStorage.getItem("rasaven-sacola")) || []; } catch (e) {}
 const guardar = () => { try { localStorage.setItem("rasaven-sacola", JSON.stringify(sacola)); } catch (e) {} };
@@ -100,7 +100,7 @@ function adicionar(id, n) {
   guardar(); contarSacola(); toast("Adicionado à sacola: " + p.nome);
 }
 function contarSacola() {
-  sacola = sacola.filter(it => produtos.some(p => p.id === it.id));   // tira o que saiu da loja
+  sacola = sacola.filter(it => produtos.some(p => p.id === it.id));   // tira da sacola o q nao ta mais na loja
   const n = sacola.reduce((s, it) => s + it.qtd, 0), c = $("#contaSacola");
   c.hidden = !n; c.textContent = n; $("#btSacola").setAttribute("aria-label", `Sacola de compras, ${n} ${n === 1 ? "item" : "itens"}`);
 }
@@ -132,7 +132,7 @@ $("#gvFinalizar").addEventListener("click", () => {
   open(z, "_blank", "noopener");
 });
 
-// ---------- notícias do robô ----------
+// ------ noticias do robo ------
 let noticias = [], nfiltro = "perfumaria", nMostrar = 9;
 const dataBR = ms => ms ? new Date(ms).toLocaleDateString("pt-BR", { day: "2-digit", month: "short", year: "numeric" }) : "";
 const linkSeguro = u => /^https?:\/\//i.test(u || "") ? u : "#";
@@ -154,7 +154,7 @@ lerNoticias().then(l => {
   desenharNoticias();
 }).catch(e => { console.error(e); $("#gradeNoticias").innerHTML = `<p class="vazio">Não foi possível carregar as notícias agora.</p>`; });
 
-// ---------- newsletter ----------
+// ------ newsletter ------
 $("#formNews").addEventListener("submit", async e => {
   e.preventDefault();
   const bt = $("#formNews button"), msg = $("#newsMsg"); bt.disabled = true;
@@ -163,7 +163,7 @@ $("#formNews").addEventListener("submit", async e => {
   bt.disabled = false;
 });
 
-// ---------- início ----------
+// ------ comeca aqui ------
 (async () => {
   try { [produtos, loja] = await Promise.all([lerProdutos(), lerLoja()]); }
   catch (e) { console.error(e); $("#gradeDestaques").innerHTML = `<p class="vazio">Não foi possível carregar os produtos. Verifique a internet e recarregue a página.</p>`; return; }

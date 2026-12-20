@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Rasaven — guarda o código no GitHub e publica o site na Cloudflare (pasta www).
-# Uso: bash publicar.sh "o que mudou"
-# Na primeira vez: cria o repositório evangelistabrasil/rasaven e pede o login da Cloudflare no navegador.
+# manda o codigo pro github e publica o site na cloudflare (so a pasta www)
+# como usa: bash publicar.sh "o q mudou"
+# na 1a vez cria o repo evangelistabrasil/rasaven e abre o login da cloudflare no navegador
 # Made by Evangelista PS
 set -euo pipefail
 cd "$(dirname "$0")"

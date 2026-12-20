@@ -1,4 +1,4 @@
-/* Rasaven — painel da dona. Made by Evangelista PS */
+/* css do painel da dona - Made by Evangelista PS */
 :root{--ouro:#8A6420;--ouro2:#B8862E;--ouro3:#C9A04B;--tinta:#2B2219;--texto:#5E5141;--borda:#E6D9BF;--creme:#FBF6EC;--areia:#F4EDE1;--erro:#B3261E;--ok:#1F7A45}
 *{box-sizing:border-box}
 body{margin:0;background:var(--creme);color:var(--tinta);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}

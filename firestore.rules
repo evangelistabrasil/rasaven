@@ -1,7 +1,7 @@
 rules_version = '2';
-// Rasaven — regras do banco de dados. Só a dona altera; todos podem ver os produtos.
-// O configurar-firebase.sh coloca abaixo o código fixo (UID) da conta da dona:
-// ele não muda quando ela troca o e-mail ou a senha.
+// regras do banco: so a dona altera, qualquer um pode ver os produtos
+// o configurar-firebase.sh poe o UID dela aqui embaixo
+// (o UID nao muda se ela trocar email ou senha)
 service cloud.firestore {
   match /databases/{database}/documents {
     function dona() {
@@ -13,24 +13,24 @@ service cloud.firestore {
       allow create, update: if dona()
         && (!('miniatura' in request.resource.data) || request.resource.data.miniatura.size() < 300000);
     }
-    // foto grande de cada produto (fica no banco, no plano grátis; o limite do Firestore é 1 MB por registro)
+    // foto grande de cada produto, fica no banco msm (plano gratis). limite do firestore é 1mb por registro
     match /fotos/{id} {
       allow read: if true;
       allow delete: if dona();
       allow create, update: if dona() && request.resource.data.foto is string
         && request.resource.data.foto.size() < 1000000;
     }
-    // notícias: gravadas só pelo robô (pela conta de serviço, que não passa por estas regras); o site só lê
+    // noticias: so o robo grava (pela conta de servico, q nao passa por essas regras), o site so le
     match /noticias/{id} {
       allow read: if true;
       allow write: if false;
     }
-    // robo_vistos: controle interno do robô, ninguém acessa pelo site
+    // robo_vistos é controle interno do robo, ninguem mexe pelo site
     match /config/{doc} {
       allow read: if true;
       allow write: if dona();
     }
-    // newsletter: qualquer visitante pode se cadastrar; só a dona vê e apaga a lista
+    // newsletter: qualquer um se cadastra, mas so a dona ve e apaga a lista
     match /newsletter/{id} {
       allow create: if request.resource.data.keys().hasOnly(['email', 'criadoEm'])
         && request.resource.data.email is string

@@ -1,21 +1,21 @@
-// Rasaven — robô de notícias (perfumaria árabe, Paris Fashion Week, SPFW).
-// Roda no GitHub Actions a cada 30 minutos. Lê os feeds RSS de fontes.json, filtra pelas
-// palavras-chave, pede ao Gemini um título e um resumo curto em português e grava no Firestore.
-// Guarda só título, resumo, fonte, data e link para a matéria original (nada de texto ou foto copiados).
+// robo de noticias (perfumaria arabe, paris fashion week e spfw)
+// roda no github actions de 30 em 30 min. le os rss do fontes.json, filtra pelas palavras chave,
+// pede pro gemini um titulo e um resumo curtinho em portugues e grava no firestore
+// so guarda titulo, resumo, fonte, data e o link da materia (nao copio texto nem foto de ninguem)
 // Made by Evangelista PS
 import { readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { XMLParser } from "fast-xml-parser";
 
 const MODELO = process.env.GEMINI_MODELO || "gemini-3.1-flash-lite";
-const MAX_IA_POR_RODADA = +(process.env.MAX_IA || 25);    // respeita o limite do plano grátis do Gemini
-const PAUSA_IA_MS = +(process.env.PAUSA_IA_MS || 4500);    // ~13 pedidos por minuto
-const DIAS_NOTICIA = 30;                                    // ignora matérias mais velhas que isso
-const DIAS_GUARDAR = 120;                                   // apaga do site as notícias mais velhas que isso
+const MAX_IA_POR_RODADA = +(process.env.MAX_IA || 25);    // pra nao estourar o limite gratis do gemini
+const PAUSA_IA_MS = +(process.env.PAUSA_IA_MS || 4500);    // mais ou menos 13 pedidos por minuto
+const DIAS_NOTICIA = 30;                                    // materia mais velha q isso nem pega
+const DIAS_GUARDAR = 120;                                   // e depois disso apaga do site
 const CONFIG = JSON.parse(readFileSync(new URL("./fontes.json", import.meta.url), "utf8"));
 export const CATEGORIAS = { perfumaria: "Perfumaria Árabe", paris: "Paris Fashion Week", spfw: "São Paulo Fashion Week" };
 
-// ---------------- ler e entender os feeds ----------------
+// -------- ler os feeds --------
 const parser = new XMLParser({ ignoreAttributes: false, attributeNamePrefix: "@", textNodeName: "#t", cdataPropName: false, trimValues: true });
 const texto = v => v == null ? "" : typeof v === "string" ? v : typeof v === "number" ? String(v) : v["#t"] != null ? String(v["#t"]) : Array.isArray(v) ? texto(v[0]) : "";
 const ENT = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " ", hellip: "…", ndash: "–", mdash: "—", rsquo: "’", lsquo: "‘", rdquo: "”", ldquo: "“" };
@@ -37,7 +37,7 @@ export function lerFeed(xml) {
     const itens = [].concat(d.rss.channel.item || []);
     return itens.map(i => ({ titulo: limpar(texto(i.title)), link: linkDe(i.link) || texto(i.guid), descricao: limpar(texto(i.description) || texto(i["content:encoded"])), data: new Date(texto(i.pubDate) || texto(i["dc:date"]) || Date.now()) }));
   }
-  if (d.feed) {   // Atom
+  if (d.feed) {   // feed atom
     const itens = [].concat(d.feed.entry || []);
     return itens.map(i => ({ titulo: limpar(texto(i.title)), link: linkDe(i.link), descricao: limpar(texto(i.summary) || texto(i.content)), data: new Date(texto(i.published) || texto(i.updated) || Date.now()) }));
   }
@@ -48,24 +48,24 @@ export function lerFeed(xml) {
   return [];
 }
 
-// ---------------- filtro por palavras-chave ----------------
+// -------- filtro das palavras chave --------
 const tirarAcento = s => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
-// palavra inteira (para "oud" não pegar "cloud"); com prefixo = aceita continuação ("perfum" → perfume, perfumaria)
+// palavra inteira, senao "oud" pega "cloud" kkk. as de prefixo aceitam o resto (perfum -> perfume, perfumaria)
 const regra = (lista, prefixo = false) => new RegExp("(^|[^\\p{L}\\p{N}])(" + lista.map(p => tirarAcento(p).replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|") + ")" + (prefixo ? "" : "(?=$|[^\\p{L}\\p{N}])"), "iu");
 const RX = Object.fromEntries(Object.entries(CONFIG.palavras).map(([k, v]) => [k, regra(v)]));
 const RX_PERFUME = regra(CONFIG.palavras_perfume, true);
-// devolve a categoria da notícia, ou null se não interessa
+// devolve a categoria ou null se nao interessa
 export function classificar(item, categoriaFonte) {
   if (categoriaFonte && categoriaFonte !== "auto") return categoriaFonte;
   const t = tirarAcento(item.titulo + " " + item.descricao);
   if (RX.spfw.test(t)) return "spfw";
   if (RX.paris.test(t)) return "paris";
-  if (RX.perfumaria.test(t) && RX_PERFUME.test(t)) return "perfumaria";   // precisa ser sobre perfume E sobre o mundo árabe
+  if (RX.perfumaria.test(t) && RX_PERFUME.test(t)) return "perfumaria";   // tem q ser de perfume E do mundo arabe, os dois
   return null;
 }
 export const idDe = link => createHash("sha1").update(String(link).replace(/[?#].*$/, "").replace(/\/$/, "")).digest("hex").slice(0, 24);
 
-// ---------------- IA (Gemini): título e resumo em português ----------------
+// -------- IA (gemini): titulo e resumo em portugues --------
 const esperar = ms => new Promise(r => setTimeout(r, ms));
 export function pedidoIA(item, categoria, fonte) {
   return `Você escreve para o site da Rasaven, uma loja brasileira de perfumes árabes, moda e calçados.
@@ -99,7 +99,7 @@ async function resumirComIA(item, categoria, fonte, chave) {
   return { relevante: !!o.relevante, titulo: limpar(o.titulo).slice(0, 140), resumo: limpar(o.resumo).slice(0, 400) };
 }
 
-// ---------------- principal ----------------
+// -------- principal --------
 async function baixar(url) {
   const r = await fetch(url, { headers: { "User-Agent": "RasavenNoticias/1.0 (+site da loja Rasaven; leitor de RSS)", "Accept": "application/rss+xml, application/atom+xml, application/xml, text/xml;q=0.9, */*;q=0.5" }, signal: AbortSignal.timeout(25000), redirect: "follow" });
   if (!r.ok) throw new Error(`HTTP ${r.status}`);
@@ -115,7 +115,7 @@ export async function rodar() {
   initializeApp({ credential: cert(JSON.parse(conta)) });
   const db = getFirestore();
 
-  // 1) junta as notícias candidatas de todas as fontes
+  // 1) junta as noticias de todas as fontes
   const limite = Date.now() - DIAS_NOTICIA * 864e5, candidatos = new Map();
   for (const f of CONFIG.fontes.filter(f => f.ativa)) {
     try {
@@ -132,7 +132,7 @@ export async function rodar() {
       console.log(`✓ ${f.nome} (${f.url}): ${itens.length} itens, ${n} interessam`);
     } catch (e) { console.log(`✗ ${f.nome} (${f.url}): ${e.message}`); }
   }
-  // 2) tira as que já foram vistas (aprovadas ou recusadas antes)
+  // 2) tira as q ja vi antes (aprovadas ou nao)
   const lista = [...candidatos.values()];
   const vistos = new Set();
   for (let i = 0; i < lista.length; i += 100) {
@@ -142,7 +142,7 @@ export async function rodar() {
   const novas = lista.filter(c => !vistos.has(c.id)).sort((a, b) => b.data - a.data);
   console.log(`→ ${novas.length} notícias novas para a IA (máx. ${MAX_IA_POR_RODADA} por rodada)`);
 
-  // 3) IA: traduz, resume e confere se é mesmo do assunto
+  // 3) IA traduz, resume e ve se é do assunto msm
   let gravadas = 0, recusadas = 0;
   for (const c of novas.slice(0, MAX_IA_POR_RODADA)) {
     try {
@@ -165,7 +165,7 @@ export async function rodar() {
   }
   console.log(`✓ ${gravadas} notícias publicadas, ${recusadas} descartadas pela IA`);
 
-  // 4) limpeza: notícias muito velhas saem do site
+  // 4) limpa as noticias velhas
   const velho = Timestamp.fromMillis(Date.now() - DIAS_GUARDAR * 864e5);
   for (const col of ["noticias", "robo_vistos"]) {
     const campo = col === "noticias" ? "data" : "em";

@@ -1,5 +1,5 @@
-# Ilustrações originais da Rasaven (sem fotos de terceiros, sem pessoas).
-# Gera PNGs; depois convertidos para WebP. Made by Evangelista PS
+# ilustracoes do site feitas no codigo (assim nao tem foto de ninguem nem direito autoral)
+# gera os png, depois converto pra webp - Made by Evangelista PS
 import math, sys
 import cairocffi as cairo
 
@@ -21,7 +21,7 @@ def fundo(cr, w, h, arco=True):
     g.add_color_stop_rgb(1, 0.937, 0.898, 0.835)
     cr.set_source(g); cr.paint()
     if arco:
-        # nicho em arco (lembra a arquitetura árabe)
+        # o arco no fundo, estilo arabe
         mx, top, lw = w / 2, h * 0.10, w * 0.64
         x0, x1, base = mx - lw / 2, mx + lw / 2, h * 0.80
         cr.new_path()
@@ -34,7 +34,7 @@ def fundo(cr, w, h, arco=True):
         g.add_color_stop_rgb(1, 0.905, 0.855, 0.775)
         cr.set_source(g); cr.fill_preserve()
         cr.set_source_rgba(*OURO, 0.55); cr.set_line_width(3); cr.stroke()
-    # piso
+    # chao
     cr.rectangle(0, h * 0.80, w, h * 0.20)
     g = cairo.LinearGradient(0, h * 0.8, 0, h)
     g.add_color_stop_rgb(0, 0.925, 0.878, 0.800)
@@ -94,7 +94,7 @@ def brilho(cr, x, y, w, h):
     cr.set_source(g); cr.fill()
 
 
-# ---------- frascos ----------
+# ------ frascos ------
 def frasco_quadrado(cr, cx, base, w, h, liquido, tampa_h):
     x0 = cx - w / 2
     sombra(cr, cx, base, w * 0.75, w * 0.10)
@@ -136,14 +136,14 @@ def frasco_redondo(cr, cx, base, r, liquido):
 
 
 def frasco_attar(cr, cx, base, s, liquido):
-    """Frasco de perfume árabe: corpo facetado, gargalo alto e tampa em cúpula."""
+    # frasco arabe: corpo facetado, gargalo alto e tampa de cupula
     sombra(cr, cx, base, s * 0.95, s * 0.13)
     # base dourada
     cr.new_path()
     cr.move_to(cx - s * 0.55, base); cr.line_to(cx + s * 0.55, base)
     cr.line_to(cx + s * 0.45, base - s * 0.12); cr.line_to(cx - s * 0.45, base - s * 0.12); cr.close_path()
     cr.set_source(ouro_h(cx - s * 0.55, cx + s * 0.55)); cr.fill()
-    # corpo (losango alongado / facetado)
+    # corpo (tipo um losango esticado)
     b = base - s * 0.12
     cr.new_path()
     cr.move_to(cx - s * 0.42, b)
@@ -153,7 +153,7 @@ def frasco_attar(cr, cx, base, s, liquido):
     cr.close_path()
     cr.set_source(vidro(cr, cx - s * 0.75, cx + s * 0.75, liquido)); cr.fill_preserve()
     cr.set_source_rgba(*OURO_ESC, 0.5); cr.set_line_width(2); cr.stroke()
-    # filigrana dourada no corpo
+    # os detalhes dourados no corpo
     cr.set_source_rgba(*OURO, 0.85); cr.set_line_width(max(2, s * 0.018))
     my = b - s * 0.62
     for k in (-1, 1):
@@ -174,7 +174,7 @@ def frasco_attar(cr, cx, base, s, liquido):
     for i in range(3):
         cr.rectangle(cx - s * 0.18, top - s * 0.06 - i * s * 0.10, s * 0.36, s * 0.035)
         cr.set_source(ouro_h(cx - s * 0.18, cx + s * 0.18)); cr.fill()
-    # tampa em cúpula com ponta
+    # tampa de cupula com a pontinha
     t = top - s * 0.30
     cr.new_path()
     cr.move_to(cx - s * 0.26, t)
@@ -199,7 +199,7 @@ def pedestal(cr, cx, base, w, h):
     return base - h
 
 
-# ---------- moda ----------
+# ------ roupas ------
 def cabide(cr, cx, y, larg):
     cr.set_source(ouro_h(cx - larg / 2, cx + larg / 2)); cr.set_line_width(4)
     cr.new_path(); cr.arc(cx, y - 18, 10, math.pi, 2.2 * math.pi); cr.stroke()
@@ -231,7 +231,7 @@ def vestido(cr, cx, y, s, cor):
     cr.curve_to(cx + s * 0.12, y + s * 0.18, cx - s * 0.12, y + s * 0.18, cx - s * 0.32, y)
     cr.close_path()
     cr.set_source(tecido(cr, cx - s * 0.66, cx + s * 0.66, cor)); cr.fill()
-    # faixa na cintura
+    # cinto dourado
     cr.rectangle(cx - s * 0.22, y + s * 0.66, s * 0.44, s * 0.08)
     cr.set_source(ouro_h(cx - s * 0.22, cx + s * 0.22)); cr.fill()
     # pregas
@@ -306,9 +306,9 @@ def arara(cr, w, h):
     return y
 
 
-# ---------- calçado ----------
+# ------ sapato ------
 def scarpin(cr, cx, base, s, cor):
-    """Scarpin de salto fino, visto de lado, bico à direita."""
+    # scarpin salto fino, de lado, bico pra direita (deu trabalho acertar esse)
     ox = cx - 0.08 * s
     P = lambda x, y: (ox + x * s, base + y * s)
     sombra(cr, cx, base, s * 1.0, s * 0.06, 0.32)
@@ -338,7 +338,7 @@ def scarpin(cr, cx, base, s, cor):
     g.add_color_stop_rgb(1, cor[0] * 0.80, cor[1] * 0.80, cor[2] * 0.80)
     cr.set_source(g); cr.fill_preserve()
     cr.set_source_rgba(0.35, 0.25, 0.15, 0.30); cr.set_line_width(1.5); cr.stroke()
-    # palmilha visível pela abertura
+    # palmilha q aparece por dentro
     cr.new_path()
     cr.move_to(*P(-0.84, -0.80))
     cr.curve_to(*P(-0.70, -0.82), *P(-0.30, -0.33), *P(0.05, -0.30))
@@ -350,7 +350,7 @@ def scarpin(cr, cx, base, s, cor):
     cr.move_to(*P(0.96, 0)); cr.line_to(*P(0.30, 0))
     cr.curve_to(*P(0.00, 0.0), *P(-0.40, -0.47), *P(-0.63, -0.53))
     cr.set_source(ouro_h(P(-0.7, 0)[0], P(1, 0)[0])); cr.set_line_width(max(3, s * 0.018)); cr.stroke()
-    # brilho na gáspea
+    # brilhinho em cima
     cr.new_path()
     cr.move_to(*P(0.15, -0.25)); cr.curve_to(*P(0.45, -0.25), *P(0.75, -0.17), *P(0.90, -0.09))
     cr.set_source_rgba(1, 1, 1, 0.45); cr.set_line_width(s * 0.02); cr.stroke()

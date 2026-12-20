@@ -1,4 +1,4 @@
-/* Rasaven — site. Visual do modelo aprovado. Made by Evangelista PS */
+/* css do site, segui o visual do modelo q a cliente aprovou - Made by Evangelista PS */
 :root{--ouro:#8A6420;--ouro2:#B8862E;--ouro3:#C9A04B;--ouro-txt:#7A5818;--tinta:#2B2219;--texto:#5E5141;--borda:#E6D9BF;--creme:#FBF6EC;--areia:#F4EDE1;--zap:#1F8A4C}
 html{scroll-behavior:smooth}*{box-sizing:border-box}img{max-width:100%}
 body{margin:0;background:#FFFFFF}
@@ -103,7 +103,7 @@ h2{margin:0;font:600 36px/1.2 Cinzel,serif}
 .rodape-logo{display:block;height:62px;width:auto;max-width:100%}
 .rodape-fim{max-width:1240px;margin:0 auto;padding:18px 24px 28px;border-top:1px solid var(--borda);display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;font-size:13px;color:#6B5D4C}
 
-/* notícias */
+/* noticias */
 .secao-noticias{margin-bottom:72px}
 .secao-noticias .largura{padding-top:64px;padding-bottom:56px}
 .grade-noticias{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:18px}
@@ -116,7 +116,7 @@ h2{margin:0;font:600 36px/1.2 Cinzel,serif}
 .nota-ia{margin:22px 0 0;font-size:13px;color:var(--texto)}
 .mais-noticias{margin-top:22px}
 
-/* janela do produto e sacola */
+/* janela do produto e a sacola */
 .modal,.gaveta{position:fixed;inset:0;z-index:50;font-family:Cinzel,serif;color:var(--tinta)}
 .modal[hidden],.gaveta[hidden]{display:none}
 .modal-fundo{position:absolute;inset:0;background:rgba(43,34,25,.55);animation:aparece .25s ease}

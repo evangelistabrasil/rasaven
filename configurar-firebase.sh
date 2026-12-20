@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Rasaven — liga o site ao Firebase no plano grátis (banco de dados com as fotos e login da dona). Sem cartão.
-# Uso:  bash configurar-firebase.sh rasaven-loja email.da.dona@gmail.com
-#       bash configurar-firebase.sh --so-regras     (só reenvia as regras do banco de dados)
+# liga o site no firebase no plano gratis (banco com as fotos + login da dona), nao precisa de cartao
+# como usa:  bash configurar-firebase.sh rasaven-loja email.da.dona@gmail.com
+#            bash configurar-firebase.sh --so-regras     (so manda as regras de novo)
 # Made by Evangelista PS
 set -uo pipefail
 cd "$(dirname "$0")"
@@ -36,7 +36,7 @@ fi
 firebase apps:sdkconfig WEB "$APP" --project "$P" > /tmp/rasaven-sdk.txt 2>&1
 
 echo "→ conta da dona ($EMAIL)"
-# lista as contas do projeto só para achar o código fixo (UID) da dona; o arquivo é apagado logo depois
+# lista as contas so pra pegar o UID da dona, depois apaga o arquivo na hora
 firebase auth:export /tmp/rasaven-contas.json --format=json --project "$P" >/dev/null 2>&1 || true
 
 python3 - "$EMAIL" <<'PY'
@@ -60,9 +60,9 @@ finally:
 s = open("www/js/config.js").read()
 for k, v in cfg.items():
     s = re.sub(r'(%s:\s*)"[^"]*"' % k, r'\g<1>"%s"' % v, s)
-s = re.sub(r'\n// e-mail da dona[^\n]*\nexport const EMAIL_DONA = "[^"]*";', "", s)   # versão antiga
+s = re.sub(r'\n// e-mail da dona[^\n]*\nexport const EMAIL_DONA = "[^"]*";', "", s)   # tira o jeito antigo (por email)
 if "UID_DONA" not in s:
-    s = s.rstrip() + '\n\n// código fixo da conta da dona no Firebase (UID): só ela entra no painel. Não muda quando ela troca o e-mail.\nexport const UID_DONA = "";\n'
+    s = s.rstrip() + '\n\n// UID da conta da dona no firebase, so ela entra no painel. nao muda se ela trocar o email\nexport const UID_DONA = "";\n'
 if uid:
     s = re.sub(r'(UID_DONA\s*=\s*)"[^"]*"', r'\g<1>"%s"' % uid, s)
 open("www/js/config.js", "w").write(s)

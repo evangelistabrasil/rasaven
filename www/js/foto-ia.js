@@ -1,12 +1,12 @@
-// Rasaven — IA das fotos: tudo roda no navegador da dona (nada vai para servidor de terceiros).
-// Tira o fundo, acerta luz e cor sem mudar a cor do produto, enquadra, dá nitidez e deixa leve.
+// IA das fotos, roda tudo no navegador da dona, nao manda foto pra servidor nenhum
+// tira o fundo, arruma luz e cor (sem mudar a cor do produto), enquadra, da nitidez e deixa leve
 // Made by Evangelista PS
 
-export const TAM = 1200;          // foto final: 1200 × 1200
-const MAX_ENTRADA = 1600;         // fotos maiores são reduzidas antes de tratar
+export const TAM = 1200;          // tamanho final 1200x1200
+const MAX_ENTRADA = 1600;         // foto maior q isso eu reduzo antes, senao trava no celular
 
 let remover = null;
-// pré-carrega a IA de tirar fundo (na primeira vez baixa o modelo, uns 80 MB; depois fica guardado no navegador)
+// pre carrega a IA de tirar fundo. na 1a vez baixa o modelo (uns 80mb) dps fica no cache
 async function carregarRemovedor() {
   if (!remover) remover = await import("../vendor/remover-fundo/index.js");
   return remover;
@@ -14,32 +14,32 @@ async function carregarRemovedor() {
 const opcoesIA = progresso => {
   const o = { model: "medium", output: { format: "image/png", quality: 1 },
     progress: (chave, atual, total) => { if (progresso && total) progresso(Math.round(atual / total * 100), chave); } };
-  if (window.RASAVEN_IA_PATH) o.publicPath = window.RASAVEN_IA_PATH;   // só para testes locais
+  if (window.RASAVEN_IA_PATH) o.publicPath = window.RASAVEN_IA_PATH;   // isso é so pros testes locais
   return o;
 };
 
 const tela = (w, h) => { const c = document.createElement("canvas"); c.width = w; c.height = h; return c; };
 const paraBlob = (c, tipo, q) => new Promise(ok => c.toBlob(ok, tipo, q));
-// deixa a foto leve: o Firestore aceita até 1 MB por registro, então a foto grande fica abaixo de ~600 KB
+// deixa a foto leve, o firestore so aceita 1mb por registro entao seguro em uns 600kb
 const LIMITE = 600 * 1024;
 async function exportar(c, q0 = 0.86) {
   for (const q of [q0, 0.78, 0.68, 0.56]) {
     let b = await paraBlob(c, "image/webp", q);
-    if (!b || b.type !== "image/webp") b = await paraBlob(c, "image/jpeg", q + 0.04);   // navegadores sem WebP
+    if (!b || b.type !== "image/webp") b = await paraBlob(c, "image/jpeg", q + 0.04);   // navegador q nao tem webp
     if (b.size <= LIMITE) return b;
   }
-  const menor = tela(Math.round(c.width * 0.75), Math.round(c.height * 0.75));   // último recurso: reduz o tamanho
+  const menor = tela(Math.round(c.width * 0.75), Math.round(c.height * 0.75));   // se ainda tiver grande diminui o tamanho msm
   const x = menor.getContext("2d"); x.imageSmoothingQuality = "high"; x.drawImage(c, 0, 0, menor.width, menor.height);
   return exportar(menor, 0.7);
 }
-// miniatura para a vitrine (480 px): deixa a página carregar rápido no celular
+// miniatura de 480px pra vitrine carregar rapido no celular
 export async function miniatura(c) {
   const k = Math.min(1, 480 / Math.max(c.width, c.height)), m = tela(Math.round(c.width * k), Math.round(c.height * k)), x = m.getContext("2d");
   x.imageSmoothingQuality = "high"; x.drawImage(c, 0, 0, m.width, m.height);
   return exportar(m, 0.8);
 }
 
-// abre a foto já na posição certa (fotos de celular vêm "deitadas" no EXIF) e reduz se for enorme
+// abre a foto na posicao certa (foto de celular as vezes vem deitada pelo EXIF) e reduz se for mt grande
 export async function abrirFoto(arquivo) {
   let bmp;
   try { bmp = await createImageBitmap(arquivo, { imageOrientation: "from-image" }); }
@@ -53,7 +53,7 @@ export async function abrirFoto(arquivo) {
   return c;
 }
 
-// ---------- luz e cor (suave, para não trocar a cor real do produto) ----------
+// ------ luz e cor, bem de leve pra nao mudar a cor real do produto ------
 function ajustarLuzCor(c, comFundoTransparente) {
   const x = c.getContext("2d", { willReadFrequently: true }), img = x.getImageData(0, 0, c.width, c.height), d = img.data;
   const hist = new Uint32Array(256); let n = 0;
@@ -64,11 +64,11 @@ function ajustarLuzCor(c, comFundoTransparente) {
   }
   if (n < 100) return;
   const pct = p => { let a = 0; const alvo = n * p; for (let v = 0; v < 256; v++) { a += hist[v]; if (a >= alvo) return v; } return 255; };
-  // (sem balanço de branco automático: ele mudava a cor real de produtos nude, âmbar e dourados)
-  // 1) níveis: estica o contraste entre o mais escuro e o mais claro (70% do caminho)
+  // tirei o balanco de branco automatico, ele deixava o sapato nude branco (e estragava ambar e dourado tb)
+  // 1) niveis: estica o contraste entre o escuro e o claro, so 70% pra nao exagerar
   const lo = pct(0.005), hi = pct(0.995), s = 0.7;
   const loN = lo * (1 - s), hiN = hi + (255 - hi) * s, esc = hi > lo + 10 ? (hiN - loN) / (hi - lo) : 1;
-  // 2) foto escura: clareia os meios-tons
+  // 2) se a foto for escura clareia os meios tons
   const media = ((pct(0.5) - lo) * esc + loN) / 255;
   const gama = media < 0.42 ? Math.max(0.72, Math.log(0.5) / Math.log(Math.max(0.05, media))) : 1;
   const lut = new Uint8ClampedArray(256);
@@ -83,11 +83,11 @@ function ajustarLuzCor(c, comFundoTransparente) {
   x.putImageData(img, 0, 0);
 }
 
-// ---------- nitidez (máscara de nitidez leve) ----------
+// ------ nitidez (unsharp mask fraquinho) ------
 function nitidez(c, forca = 0.45) {
   const x = c.getContext("2d", { willReadFrequently: true }), w = c.width, h = c.height;
   const borr = tela(w, h), bx = borr.getContext("2d", { willReadFrequently: true });
-  if (typeof bx.filter !== "string") return;   // navegador sem filtro de desfoque: fica sem nitidez extra
+  if (typeof bx.filter !== "string") return;   // se o navegador nao tem filter de blur fica sem nitidez mesmo
   bx.filter = "blur(1.2px)"; bx.drawImage(c, 0, 0);
   const a = x.getImageData(0, 0, w, h), b = bx.getImageData(0, 0, w, h).data, d = a.data;
   for (let i = 0; i < d.length; i += 4) {
@@ -96,7 +96,7 @@ function nitidez(c, forca = 0.45) {
   x.putImageData(a, 0, 0);
 }
 
-// caixa do produto (onde a imagem recortada não é transparente)
+// acha a caixa do produto (onde o recorte nao é transparente)
 function caixa(c) {
   const x = c.getContext("2d", { willReadFrequently: true }), d = x.getImageData(0, 0, c.width, c.height).data, w = c.width;
   let x0 = w, y0 = c.height, x1 = -1, y1 = -1;
@@ -104,7 +104,7 @@ function caixa(c) {
   return x1 < 0 ? null : { x: x0, y: y0, w: x1 - x0 + 1, h: y1 - y0 + 1 };
 }
 
-// foto "original": só enquadra em quadrado e deixa leve, sem mexer em nada
+// versao original: so deixa quadrado e leve, nao mexe em mais nada
 export async function versaoOriginal(entrada) {
   const s = Math.min(entrada.width, entrada.height), out = tela(Math.min(TAM, s), Math.min(TAM, s)), x = out.getContext("2d");
   x.imageSmoothingQuality = "high";
@@ -112,11 +112,9 @@ export async function versaoOriginal(entrada) {
   return { canvas: out, blob: await exportar(out) };
 }
 
-/**
- * Trata a foto do produto.
- * opcoes: { tirarFundo: true, fundo: "#FFFFFF", sombra: true, luz: true, nitidez: true }
- * progresso(pct, etapa) recebe mensagens para mostrar na tela.
- */
+// trata a foto do produto
+// opcoes: { tirarFundo: true, fundo: "#FFFFFF", sombra: true, luz: true, nitidez: true }
+// progresso(pct, etapa) é pra ir mostrando na tela o q ta fazendo
 export async function tratarFoto(entrada, opcoes = {}, progresso = () => {}) {
   const o = { tirarFundo: true, fundo: "#FFFFFF", sombra: true, luz: true, nitidez: true, ...opcoes };
   let prod = entrada, temAlfa = false;
@@ -140,7 +138,7 @@ export async function tratarFoto(entrada, opcoes = {}, progresso = () => {}) {
     x.fillStyle = o.fundo; x.fillRect(0, 0, TAM, TAM);
     const area = TAM * 0.8, k = Math.min(area / cx.w, area / cx.h);
     const w = cx.w * k, h = cx.h * k, px = (TAM - w) / 2, py = (TAM - h) / 2 + TAM * 0.02;
-    if (o.sombra) {   // sombra suave embaixo do produto, como em foto de estúdio
+    if (o.sombra) {   // sombrinha embaixo do produto tipo foto de estudio
       const rx = w * 0.42, ry = Math.max(10, TAM * 0.03);
       x.save(); x.translate(TAM / 2, py + h - ry * 0.25); x.scale(1, ry / rx);
       const g = x.createRadialGradient(0, 0, 0, 0, 0, rx);

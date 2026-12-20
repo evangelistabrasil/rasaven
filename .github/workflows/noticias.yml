@@ -1,5 +1,5 @@
-# Rasaven — robô de notícias: a cada 30 minutos lê os feeds, a IA (Gemini) traduz e resume,
-# e as notícias vão para o Firestore (o site mostra na hora). Made by Evangelista PS
+# robo de noticias: de 30 em 30 min le os feeds, o gemini traduz e resume
+# e joga no firestore (o site ja mostra na hora) - Made by Evangelista PS
 name: Robô de notícias
 
 on:
@@ -28,8 +28,8 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           FIREBASE_SA: ${{ secrets.FIREBASE_SA }}
         run: node noticias.mjs
-      # O GitHub desliga tarefas agendadas de repositórios sem atividade por 60 dias.
-      # Uma vez por mês o robô grava a data num arquivo, e isso conta como atividade.
+      # o github desliga o agendamento se o repo ficar 60 dias parado
+      # entao 1x por mes o robo grava a data num arquivo so pra contar como atividade
       - name: Sinal de vida mensal
         run: |
           MES=$(date -u +%Y-%m)

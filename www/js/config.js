@@ -1,7 +1,7 @@
-// Rasaven — configuração do site. Made by Evangelista PS
-// O script configurar-firebase.sh preenche este arquivo sozinho.
-// Enquanto "apiKey" estiver vazio, o site e o painel funcionam em MODO DEMONSTRAÇÃO:
-// os produtos ficam guardados só neste navegador (bom para testar e mostrar ao cliente).
+// config do site - Made by Evangelista PS
+// nao precisa mexer aqui na mao, o configurar-firebase.sh preenche sozinho
+// se o apiKey tiver vazio o site roda em modo demo, salva tudo so no navegador
+// (eu uso isso pra testar e mostrar pra cliente antes de ligar o firebase)
 export const firebaseConfig = {
   apiKey: "AIzaSyBNhaJB3wBvCL5EuhkxutDwXjDVJptJAZI",
   authDomain: "rasaven-loja.firebaseapp.com",
@@ -12,7 +12,7 @@ export const firebaseConfig = {
 };
 
 
-// senha do modo demonstração (só vale enquanto o Firebase não estiver configurado)
+// senha do modo demo (so funciona qdo o firebase nao ta configurado)
 export const SENHA_DEMO = "rasaven";
 
 // código fixo da conta da dona no Firebase (UID): só ela entra no painel. Não muda quando ela troca o e-mail.

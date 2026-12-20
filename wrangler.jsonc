@@ -1,6 +1,6 @@
-// Rasaven — site publicado na Cloudflare (Workers com arquivos estáticos), como o Evans Languages.
-// Só a pasta www vai para o ar; regras, scripts e configurações ficam de fora.
-// Os dois domínios da loja (com e sem www) abrem o mesmo site. Made by Evangelista PS
+// config da cloudflare (workers com arquivos estaticos), igual fiz no evans languages
+// so a pasta www sobe, regras e scripts ficam de fora
+// os dois dominios (com e sem www) abrem o mesmo site - Made by Evangelista PS
 {
   "name": "rasaven",
   "compatibility_date": "2026-12-01",

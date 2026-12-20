@@ -11,8 +11,9 @@ export const firebaseConfig = {
   appId: "1:711884683703:web:ae526c1ec8b17861a9d032"
 };
 
-// e-mail da dona (o único que entra no painel). Também vai nas regras do Firebase.
-export const EMAIL_DONA = "evangelistaps@gmail.com";
 
 // senha do modo demonstração (só vale enquanto o Firebase não estiver configurado)
 export const SENHA_DEMO = "rasaven";
+
+// código fixo da conta da dona no Firebase (UID): só ela entra no painel. Não muda quando ela troca o e-mail.
+export const UID_DONA = "pHLKlKN8pKTlEfALzdT20mzf7g03";

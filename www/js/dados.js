@@ -1,5 +1,7 @@
 // Rasaven — acesso aos dados (Firebase ou modo demonstração). Made by Evangelista PS
-import { firebaseConfig, EMAIL_DONA, SENHA_DEMO } from "./config.js";
+import * as CFG from "./config.js";
+const { firebaseConfig, SENHA_DEMO } = CFG;
+const UID_DONA = CFG.UID_DONA || "";   // conta da dona (o e-mail pode mudar; o UID não)
 
 export const modoDemo = !firebaseConfig.apiKey;
 export const CATEGORIAS = { perfumes: "Perfumes", moda: "Moda", calcados: "Calçados" };
@@ -68,7 +70,7 @@ let usuarioDemo = null; const ouvintes = [];
 export async function aoMudarUsuario(cb) {
   if (modoDemo) { try { usuarioDemo = sessionStorage.getItem("rasaven-demo-login") ? { email: "demonstração" } : null; } catch (e) {} ouvintes.push(cb); cb(usuarioDemo); return; }
   const f = await base(true);
-  f.onAuthStateChanged(f.getAuth(app), u => cb(u && (!EMAIL_DONA || u.email.toLowerCase() === EMAIL_DONA.toLowerCase()) ? u : null));
+  f.onAuthStateChanged(f.getAuth(app), u => cb(u && (!UID_DONA || u.uid === UID_DONA) ? u : null));
 }
 export async function entrar(email, senha) {
   if (modoDemo) {
@@ -77,8 +79,8 @@ export async function entrar(email, senha) {
     ouvintes.forEach(cb => cb(usuarioDemo)); return;
   }
   const f = await base(true);
-  if (EMAIL_DONA && email.trim().toLowerCase() !== EMAIL_DONA.toLowerCase()) throw new Error("Este e-mail não tem acesso ao painel");
-  try { await f.signInWithEmailAndPassword(f.getAuth(app), email.trim(), senha); }
+  let cred;
+  try { cred = await f.signInWithEmailAndPassword(f.getAuth(app), email.trim(), senha); }
   catch (e) {
     const c = e.code || "";
     if (/invalid-credential|wrong-password|user-not-found|invalid-email/.test(c)) throw new Error("E-mail ou senha incorretos");
@@ -86,10 +88,33 @@ export async function entrar(email, senha) {
     if (/network/.test(c)) throw new Error("Sem internet. Verifique a conexão");
     throw new Error("Não foi possível entrar (" + c + ")");
   }
+  if (UID_DONA && cred.user.uid !== UID_DONA) { await f.signOut(f.getAuth(app)); throw new Error("Este e-mail não tem acesso ao painel"); }
 }
 export async function sair() {
   if (modoDemo) { usuarioDemo = null; try { sessionStorage.removeItem("rasaven-demo-login"); } catch (e) {} ouvintes.forEach(cb => cb(null)); return; }
   const f = await base(true); await f.signOut(f.getAuth(app));
+}
+// troca o e-mail da dona: o Firebase manda um link de confirmação para o e-mail NOVO;
+// o e-mail só muda depois que ela clicar nesse link (assim um erro de digitação não tranca o painel)
+export async function trocarEmail(novo, senha) {
+  if (modoDemo) throw new Error("No modo demonstração não dá para trocar o e-mail");
+  novo = String(novo || "").trim().toLowerCase();
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(novo)) throw new Error("Confira o e-mail novo");
+  const f = await base(true), u = f.getAuth(app).currentUser;
+  if (!u) throw new Error("Entre de novo no painel e tente outra vez");
+  if (novo === (u.email || "").toLowerCase()) throw new Error("Esse já é o seu e-mail atual");
+  try {
+    await f.reauthenticateWithCredential(u, f.EmailAuthProvider.credential(u.email, senha));
+    await f.verifyBeforeUpdateEmail(u, novo);
+  } catch (e) {
+    const c = e.code || "";
+    if (/invalid-credential|wrong-password/.test(c)) throw new Error("A senha atual está incorreta");
+    if (/email-already-in-use/.test(c)) throw new Error("Esse e-mail já é usado por outra conta");
+    if (/invalid-email/.test(c)) throw new Error("Confira o e-mail novo");
+    if (/too-many-requests/.test(c)) throw new Error("Muitas tentativas. Espere alguns minutos e tente de novo");
+    if (/network/.test(c)) throw new Error("Sem internet. Verifique a conexão");
+    throw new Error("Não foi possível trocar o e-mail (" + c + ")");
+  }
 }
 // troca a senha de quem está no painel (o Firebase pede a senha atual para confirmar que é a dona)
 export async function trocarSenha(atual, nova) {

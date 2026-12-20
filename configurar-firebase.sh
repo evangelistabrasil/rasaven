@@ -35,8 +35,12 @@ fi
 [ -n "$APP" ] || { echo "✗ não consegui criar o app web"; exit 1; }
 firebase apps:sdkconfig WEB "$APP" --project "$P" > /tmp/rasaven-sdk.txt 2>&1
 
+echo "→ conta da dona ($EMAIL)"
+# lista as contas do projeto só para achar o código fixo (UID) da dona; o arquivo é apagado logo depois
+firebase auth:export /tmp/rasaven-contas.json --format=json --project "$P" >/dev/null 2>&1 || true
+
 python3 - "$EMAIL" <<'PY'
-import re, sys
+import re, sys, json, os
 email = sys.argv[1].strip().lower()
 t = open("/tmp/rasaven-sdk.txt").read()
 def campo(k):
@@ -45,16 +49,31 @@ def campo(k):
 cfg = {k: campo(k) for k in ["apiKey", "authDomain", "projectId", "storageBucket", "messagingSenderId", "appId"]}
 if not cfg["apiKey"]:
     sys.exit("✗ não consegui ler a configuração do app:\n" + t)
+uid = ""
+try:
+    for u in json.load(open("/tmp/rasaven-contas.json")).get("users", []):
+        if (u.get("email") or "").lower() == email: uid = u.get("localId", "")
+except Exception:
+    pass
+finally:
+    if os.path.exists("/tmp/rasaven-contas.json"): os.remove("/tmp/rasaven-contas.json")
 s = open("www/js/config.js").read()
 for k, v in cfg.items():
     s = re.sub(r'(%s:\s*)"[^"]*"' % k, r'\g<1>"%s"' % v, s)
-s = re.sub(r'(EMAIL_DONA\s*=\s*)"[^"]*"', r'\g<1>"%s"' % email, s)
+s = re.sub(r'\n// e-mail da dona[^\n]*\nexport const EMAIL_DONA = "[^"]*";', "", s)   # versão antiga
+if "UID_DONA" not in s:
+    s = s.rstrip() + '\n\n// código fixo da conta da dona no Firebase (UID): só ela entra no painel. Não muda quando ela troca o e-mail.\nexport const UID_DONA = "";\n'
+if uid:
+    s = re.sub(r'(UID_DONA\s*=\s*)"[^"]*"', r'\g<1>"%s"' % uid, s)
 open("www/js/config.js", "w").write(s)
-for f in ["firestore.rules"]:
-    r = open(f).read()
-    r = re.sub(r'(lower\(\) == ")[^"]*(")', r'\g<1>%s\g<2>' % email, r)
-    open(f, "w").write(r)
-print("✓ www/js/config.js e regras preenchidos (dona: %s)" % email)
+if uid:
+    r = open("firestore.rules").read()
+    r = re.sub(r'(request\.auth\.uid == ")[^"]*(")', r'\g<1>%s\g<2>' % uid, r)
+    open("firestore.rules", "w").write(r)
+    print("✓ www/js/config.js e regras preenchidos (dona: %s, UID %s…)" % (email, uid[:6]))
+else:
+    print("⚠ Ainda não existe usuário com o e-mail %s no Firebase." % email)
+    print("  Crie em Authentication → Usuários (passo 2 abaixo) e rode este script de novo.")
 PY
 [ $? -eq 0 ] || exit 1
 

@@ -96,3 +96,6 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--ouro2);outline-o
 .ts-corpo{display:flex;flex-direction:column;gap:14px;padding:20px}
 .ts-corpo .dica{margin:0}
 @media (max-width:560px){.p-acoes{width:100%;justify-content:flex-end}}
+.ts-quem{margin:0;padding:14px 20px 0}
+.ts-abas{display:flex;gap:4px;padding:6px 20px 0;border-bottom:1px solid var(--borda)}
+.ts-pe{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:10px;padding-top:6px}

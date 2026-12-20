@@ -6,7 +6,7 @@ Código: GitHub. Site no ar: Cloudflare (pasta `www`). Dados, fotos e login: Fir
 ## O que tem
 
 - **Site** (`index.html`): visual do modelo aprovado. Destaques, catálogo com filtro por categoria, busca, detalhe do produto, sacola que fecha o pedido pelo WhatsApp da loja e newsletter.
-- **Painel** (`admin.html`): só o e-mail da dona entra. Ela cadastra, edita, oculta e exclui produtos, marca destaques, altera os textos da loja (aviso do topo, WhatsApp, endereço, CNPJ…) e vê a lista da newsletter.
+- **Painel** (`admin.html`): só a conta da dona entra (reconhecida pelo código fixo da conta, o UID, que não muda quando ela troca o e-mail). Em **Minha conta** ela troca o e-mail (com link de confirmação no e-mail novo) e a senha. Ela cadastra, edita, oculta e exclui produtos, marca destaques, altera os textos da loja (aviso do topo, WhatsApp, endereço, CNPJ…) e vê a lista da newsletter.
 - **IA das fotos** (`www/js/foto-ia.js`): tira o fundo, põe fundo branco/creme/areia/cinza com sombra suave, acerta luz e contraste (sem mudar a cor do produto), enquadra em 1200×1200, dá nitidez e salva em WebP leve. A dona vê o antes e depois e escolhe a tratada ou a original. Roda no navegador: não tem custo por foto. Na primeira vez baixa o modelo (~80 MB), que depois fica guardado.
 
 ## Modo demonstração
@@ -18,7 +18,7 @@ Enquanto `www/js/config.js` estiver sem `apiKey`, tudo funciona só no navegador
 ```bash
 bash configurar-firebase.sh rasaven-loja email.da.dona@gmail.com
 ```
-O script cria o projeto, o banco de dados (São Paulo), o app web, preenche `www/js/config.js`, coloca o e-mail da dona nas regras e envia as regras. No fim ele mostra os passos que só dão para fazer no console (ativar login por e-mail/senha, criar a usuária, autorizar os domínios do site e bloquear novas contas).
+O script cria o projeto, o banco de dados, o app web, preenche `www/js/config.js`, acha o UID da conta da dona pelo e-mail informado, coloca esse UID nas regras e envia as regras. Para passar o painel para outra pessoa: crie a conta dela em Authentication e rode o script de novo com o e-mail dela. No fim ele mostra os passos que só dão para fazer no console (ativar login por e-mail/senha, criar a usuária, autorizar os domínios do site e bloquear novas contas).
 
 As fotos ficam no próprio banco de dados: miniatura (480 px) no produto e foto grande (1200 px) em `fotos/{id}`. Assim o Firebase fica no plano grátis, sem Storage e sem cartão.
 

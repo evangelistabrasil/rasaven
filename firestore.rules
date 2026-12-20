@@ -1,11 +1,11 @@
 rules_version = '2';
 // Rasaven — regras do banco de dados. Só a dona altera; todos podem ver os produtos.
-// O configurar-firebase.sh troca o e-mail abaixo pelo e-mail da dona.
+// O configurar-firebase.sh coloca abaixo o código fixo (UID) da conta da dona:
+// ele não muda quando ela troca o e-mail ou a senha.
 service cloud.firestore {
   match /databases/{database}/documents {
     function dona() {
-      return request.auth != null && request.auth.token.email != null
-        && request.auth.token.email.lower() == "evangelistaps@gmail.com";
+      return request.auth != null && request.auth.uid == "pHLKlKN8pKTlEfALzdT20mzf7g03";
     }
     match /produtos/{id} {
       allow read: if true;

@@ -1,5 +1,5 @@
 // Rasaven — painel da dona. Made by Evangelista PS
-import { modoDemo, aoMudarUsuario, entrar, sair, esqueciSenha, trocarSenha, lerProdutos, salvarProduto, excluirProduto, alternarProduto,
+import { modoDemo, aoMudarUsuario, entrar, sair, esqueciSenha, trocarSenha, trocarEmail, lerProdutos, salvarProduto, excluirProduto, alternarProduto,
   lerLoja, salvarLoja, lerNewsletter, excluirEmail, CATEGORIAS, reais, esc } from "./dados.js";
 import { abrirFoto, tratarFoto, versaoOriginal, preCarregarIA, miniatura } from "./foto-ia.js";
 
@@ -29,19 +29,36 @@ $("#btEsqueci").onclick = async () => {
 };
 $("#btSair").onclick = () => sair();
 
-// ---------- trocar senha (dentro do painel) ----------
+// ---------- minha conta: trocar e-mail e senha (dentro do painel) ----------
 let usuarioAtual = null;
-const camposSenha = ["#tsAtual", "#tsNova", "#tsRepete"];
+const camposSenha = ["#tsAtual", "#tsNova", "#tsRepete", "#teSenha", "#teNovo"];
+function abaConta(qual) {
+  document.querySelectorAll("[data-ts]").forEach(b => { const on = b.dataset.ts === qual; b.classList.toggle("on", on); b.setAttribute("aria-selected", on); });
+  $("#formEmail").hidden = qual !== "email"; $("#formSenha").hidden = qual !== "senha";
+  setTimeout(() => $(qual === "email" ? "#teNovo" : "#tsAtual").focus(), 50);
+}
+document.querySelectorAll("[data-ts]").forEach(b => b.onclick = () => abaConta(b.dataset.ts));
 function abrirSenha() {
-  camposSenha.forEach(c => { $(c).value = ""; $(c).type = "password"; }); $("#tsVer").checked = false; $("#tsErro").textContent = "";
+  camposSenha.forEach(c => { $(c).value = ""; if (c !== "#teNovo") $(c).type = "password"; }); $("#tsVer").checked = false; $("#tsErro").textContent = ""; $("#teErro").textContent = "";
   $("#tsEmail").textContent = usuarioAtual && usuarioAtual.email || "";
-  $("#janSenha").hidden = false; document.body.style.overflow = "hidden"; setTimeout(() => $("#tsAtual").focus(), 50);
+  $("#janSenha").hidden = false; document.body.style.overflow = "hidden"; abaConta("email");
 }
 const fecharSenha = () => { camposSenha.forEach(c => $(c).value = ""); $("#janSenha").hidden = true; document.body.style.overflow = ""; $("#btSenha").focus(); };
+$("#formEmail").addEventListener("submit", async e => {
+  e.preventDefault();
+  const novo = $("#teNovo").value.trim(), senha = $("#teSenha").value, erro = $("#teErro");
+  erro.textContent = "";
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(novo)) { erro.textContent = "Confira o e-mail novo."; return $("#teNovo").focus(); }
+  if (!senha) { erro.textContent = "Digite a senha atual."; return $("#teSenha").focus(); }
+  const bt = $("#teSalvar"); bt.disabled = true; bt.textContent = "Enviando…";
+  try { await trocarEmail(novo, senha); fecharSenha(); toast("Enviamos um link para " + novo + ". Clique nele para confirmar a troca do e-mail."); }
+  catch (err) { erro.textContent = err.message; }
+  bt.disabled = false; bt.textContent = "Enviar link de confirmação";
+});
 $("#btSenha").onclick = abrirSenha;
 document.querySelectorAll("[data-fechar-senha]").forEach(b => b.onclick = fecharSenha);
 $("#janSenha").addEventListener("keydown", e => { if (e.key === "Escape") fecharSenha(); });
-$("#tsVer").onchange = e => camposSenha.forEach(c => $(c).type = e.target.checked ? "text" : "password");
+$("#tsVer").onchange = e => ["#tsAtual", "#tsNova", "#tsRepete"].forEach(c => $(c).type = e.target.checked ? "text" : "password");
 $("#formSenha").addEventListener("submit", async e => {
   e.preventDefault();
   const atual = $("#tsAtual").value, nova = $("#tsNova").value, repete = $("#tsRepete").value, erro = $("#tsErro");

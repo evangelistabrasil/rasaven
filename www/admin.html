@@ -37,7 +37,7 @@
 <button type="button" class="aba" data-aba="loja" role="tab" aria-selected="false">Dados da loja</button>
 <button type="button" class="aba" data-aba="news" role="tab" aria-selected="false">Newsletter</button>
 </nav>
-<div class="p-acoes"><a href="./" target="_blank" rel="noopener" class="link">Ver site ↗</a><button type="button" class="link" id="btSenha">Trocar senha</button><button type="button" class="link" id="btSair">Sair</button></div>
+<div class="p-acoes"><a href="./" target="_blank" rel="noopener" class="link">Ver site ↗</a><button type="button" class="link" id="btSenha">Minha conta</button><button type="button" class="link" id="btSair">Sair</button></div>
 </header>
 
 <section class="conteudo" id="abaProdutos">
@@ -122,20 +122,33 @@
 </form>
 </div>
 
-<!-- trocar senha -->
+<!-- minha conta: trocar e-mail e senha -->
 <div class="janela" id="janSenha" hidden role="dialog" aria-modal="true" aria-labelledby="tsTitulo">
-<form class="ed cx-senha" id="formSenha" novalidate>
-<div class="ed-cab"><h2 id="tsTitulo">Trocar senha</h2><button type="button" class="fechar" data-fechar-senha aria-label="Fechar">×</button></div>
-<div class="ts-corpo">
-<p class="dica">Conectada como <b id="tsEmail"></b></p>
+<div class="ed cx-senha">
+<div class="ed-cab"><h2 id="tsTitulo">Minha conta</h2><button type="button" class="fechar" data-fechar-senha aria-label="Fechar">×</button></div>
+<p class="dica ts-quem">Conectada como <b id="tsEmail"></b></p>
+<div class="ts-abas" role="tablist">
+<button type="button" class="aba on" data-ts="email" role="tab" aria-selected="true">Trocar e-mail</button>
+<button type="button" class="aba" data-ts="senha" role="tab" aria-selected="false">Trocar senha</button>
+</div>
+
+<form id="formEmail" class="ts-corpo" novalidate>
+<label>E-mail novo<input type="email" id="teNovo" autocomplete="email" required maxlength="120"></label>
+<label>Senha atual<input type="password" id="teSenha" autocomplete="current-password" required><small>Para confirmar que é você.</small></label>
+<p class="dica">Vamos mandar um link para o <b>e-mail novo</b>. O e-mail só muda depois que você clicar nesse link. Depois, entre no painel com o e-mail novo e a mesma senha.</p>
+<p class="erro" id="teErro" role="alert"></p>
+<div class="ts-pe"><button type="button" class="bt bt2" data-fechar-senha>Cancelar</button><button type="submit" class="bt" id="teSalvar">Enviar link de confirmação</button></div>
+</form>
+
+<form id="formSenha" class="ts-corpo" novalidate hidden>
 <label>Senha atual<input type="password" id="tsAtual" autocomplete="current-password" required></label>
 <label>Senha nova<input type="password" id="tsNova" autocomplete="new-password" minlength="6" required><small>Pelo menos 6 caracteres. Misture letras e números.</small></label>
 <label>Repita a senha nova<input type="password" id="tsRepete" autocomplete="new-password" minlength="6" required></label>
 <label class="ck"><input type="checkbox" id="tsVer"> Mostrar as senhas</label>
 <p class="erro" id="tsErro" role="alert"></p>
-</div>
-<div class="ed-pe"><button type="button" class="bt bt2" data-fechar-senha>Cancelar</button><button type="submit" class="bt" id="tsSalvar">Salvar senha nova</button></div>
+<div class="ts-pe"><button type="button" class="bt bt2" data-fechar-senha>Cancelar</button><button type="submit" class="bt" id="tsSalvar">Salvar senha nova</button></div>
 </form>
+</div>
 </div>
 
 <div class="aviso-flutuante" id="toast" role="status" aria-live="polite"></div>

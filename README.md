@@ -29,6 +29,17 @@ bash publicar.sh "o que mudou"
 ```
 Guarda o código no GitHub (`evangelistabrasil/rasaven`) e publica a pasta `www` na Cloudflare, como no Evans Languages. Na primeira vez pede o login da Cloudflare no navegador e mostra o endereço do site (`rasaven.….workers.dev`). Os domínios da loja (.com.br e .com) são ligados depois, na Cloudflare.
 
+## Robô de notícias
+
+`robo/noticias.mjs` roda no GitHub Actions a cada 30 minutos (`.github/workflows/noticias.yml`): lê os feeds de `robo/fontes.json`, filtra por palavras-chave (perfumaria árabe, Paris Fashion Week, SPFW), pede ao Gemini 3.1 Flash-Lite (plano grátis) um título e um resumo curto em português e grava em `noticias` no Firestore. O site mostra na seção **Notícias**, com link para a matéria original. Nada de texto ou foto das matérias é copiado.
+
+Para ligar (uma vez só):
+1. Firebase → Configurações do projeto → Contas de serviço → **Gerar nova chave privada** (baixa um `.json`).
+2. https://aistudio.google.com/apikey → **Criar chave de API** no projeto `rasaven-loja`.
+3. `bash ligar-robo.sh ~/Downloads/rasaven-loja-firebase-adminsdk-….json` (guarda as duas chaves como segredos do GitHub, apaga o `.json` e roda o robô).
+
+Para tirar ou pôr fontes, edite `robo/fontes.json` e publique. Para rodar na hora: aba **Actions** do repositório → *Robô de notícias* → *Run workflow*.
+
 ## Estrutura
 
 ```
@@ -37,9 +48,11 @@ www/                            tudo o que vai para o ar
   css/  js/  img/
   vendor/firebase/              Firebase (Apache-2.0)
   vendor/remover-fundo/         IA de tirar fundo @imgly/background-removal 1.4.5 (AGPL-3.0, ver LICENSE.md)
+robo/                           robô de notícias (Node) e lista de fontes
+.github/workflows/noticias.yml  agendamento do robô (a cada 30 min)
 firestore.rules                 regras de segurança do banco
 wrangler.jsonc                  configuração da Cloudflare
-configurar-firebase.sh  publicar.sh
+configurar-firebase.sh  publicar.sh  ligar-robo.sh
 ```
 
 Licença da IA de fundo: AGPL-3.0. Como o código do site fica público no GitHub, a exigência de código aberto já é cumprida.

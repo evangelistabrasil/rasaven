@@ -15,6 +15,7 @@ if ! git remote get-url origin >/dev/null 2>&1; then
   echo "→ criando o repositório $REPO"
   gh repo create "$REPO" --public --source=. --remote=origin --push
 else
+  git pull -q --rebase origin main   # traz o "sinal de vida" que o robô de notícias grava uma vez por mês
   git push -q origin main
 fi
 echo "✓ código no GitHub: https://github.com/$REPO"

@@ -1,5 +1,5 @@
 // Rasaven — vitrine. Made by Evangelista PS
-import { lerProdutos, lerLoja, lerFoto, assinarNewsletter, CATEGORIAS, modoDemo, reais, esc } from "./dados.js";
+import { lerProdutos, lerLoja, lerFoto, lerNoticias, assinarNewsletter, CATEGORIAS, modoDemo, reais, esc } from "./dados.js";
 
 const $ = (s, el = document) => el.querySelector(s);
 const NOME_CAT = { perfumes: "Perfume", moda: "Moda", calcados: "Calçados" };
@@ -42,10 +42,10 @@ function desenhar() {
   const lista = produtos.filter(p => (!filtro || p.categoria === filtro) && (!b || (p.nome + " " + p.detalhe + " " + p.descricao).toLowerCase().includes(b)));
   $("#gradeCatalogo").innerHTML = lista.length ? lista.map(cartao).join("") : `<p class="vazio">${b ? "Nenhum produto encontrado para “" + esc(busca) + "”." : "Nenhum produto nesta categoria ainda."}</p>`;
   $("#tituloCatalogo").textContent = b ? "Resultados da busca" : filtro ? CATEGORIAS[filtro] : "Todos os produtos";
-  document.querySelectorAll(".chip").forEach(c => { const on = c.dataset.filtro === filtro; c.classList.toggle("on", on); c.setAttribute("aria-selected", on); });
+  document.querySelectorAll(".chip[data-filtro]").forEach(c => { const on = c.dataset.filtro === filtro; c.classList.toggle("on", on); c.setAttribute("aria-selected", on); });
 }
 const filtrar = cat => { filtro = cat; desenhar(); };
-document.querySelectorAll(".chip").forEach(c => c.addEventListener("click", () => filtrar(c.dataset.filtro)));
+document.querySelectorAll(".chip[data-filtro]").forEach(c => c.addEventListener("click", () => filtrar(c.dataset.filtro)));
 document.addEventListener("click", e => { const a = e.target.closest("a[data-cat]"); if (a) filtrar(a.dataset.cat); });
 
 // ---------- busca ----------
@@ -131,6 +131,28 @@ $("#gvFinalizar").addEventListener("click", () => {
   if (!z) return toast("O WhatsApp da loja ainda não foi configurado.");
   open(z, "_blank", "noopener");
 });
+
+// ---------- notícias do robô ----------
+let noticias = [], nfiltro = "perfumaria", nMostrar = 9;
+const dataBR = ms => ms ? new Date(ms).toLocaleDateString("pt-BR", { day: "2-digit", month: "short", year: "numeric" }) : "";
+const linkSeguro = u => /^https?:\/\//i.test(u || "") ? u : "#";
+function desenharNoticias() {
+  const l = noticias.filter(n => n.categoria === nfiltro);
+  const g = $("#gradeNoticias");
+  g.innerHTML = l.length ? l.slice(0, nMostrar).map(n => `<a class="noticia" href="${esc(linkSeguro(n.link))}" target="_blank" rel="noopener nofollow">
+    <p class="n-meta">${esc(n.fonte)}${n.data ? " · " + esc(dataBR(n.data)) : ""}</p>
+    <h3>${esc(n.titulo)}</h3><p class="n-resumo">${esc(n.resumo)}</p><span class="n-ler">Ler na fonte ↗</span></a>`).join("")
+    + (l.length > nMostrar ? `<p class="vazio mais-noticias"><button type="button" class="bt bt-contorno" id="maisNoticias">Ver mais notícias</button></p>` : "")
+    : `<p class="vazio">${noticias.length ? "Ainda não há notícias recentes neste assunto. Volte em breve!" : "As notícias aparecem aqui em breve."}</p>`;
+  const b = $("#maisNoticias"); if (b) b.onclick = () => { nMostrar += 9; desenharNoticias(); };
+  document.querySelectorAll("[data-nfiltro]").forEach(c => { const on = c.dataset.nfiltro === nfiltro; c.classList.toggle("on", on); c.setAttribute("aria-selected", on); });
+}
+document.querySelectorAll("[data-nfiltro]").forEach(c => c.addEventListener("click", () => { nfiltro = c.dataset.nfiltro; nMostrar = 9; desenharNoticias(); }));
+lerNoticias().then(l => {
+  noticias = l;
+  if (!noticias.some(n => n.categoria === nfiltro)) { const outra = ["perfumaria", "paris", "spfw"].find(c => noticias.some(n => n.categoria === c)); if (outra) nfiltro = outra; }
+  desenharNoticias();
+}).catch(e => { console.error(e); $("#gradeNoticias").innerHTML = `<p class="vazio">Não foi possível carregar as notícias agora.</p>`; });
 
 // ---------- newsletter ----------
 $("#formNews").addEventListener("submit", async e => {

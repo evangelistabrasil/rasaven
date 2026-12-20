@@ -1,0 +1,12 @@
+{
+  "name": "rasaven-robo-noticias",
+  "private": true,
+  "type": "module",
+  "description": "Robô de notícias da Rasaven (perfumaria árabe, Paris Fashion Week, SPFW). Made by Evangelista PS",
+  "scripts": { "start": "node noticias.mjs" },
+  "engines": { "node": ">=20" },
+  "dependencies": {
+    "fast-xml-parser": "^5.0.0",
+    "firebase-admin": "^13.0.0"
+  }
+}

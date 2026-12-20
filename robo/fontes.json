@@ -1,0 +1,22 @@
+{
+  "_leia": "Fontes do robô de notícias da Rasaven. 'categoria' fixa = toda notícia da fonte entra nessa categoria; 'auto' = o robô decide pelas palavras-chave. Para tirar uma fonte, mude 'ativa' para false.",
+  "fontes": [
+    { "nome": "ANBA – Agência de Notícias Brasil-Árabe", "url": "https://anba.com.br/tag/perfumes/feed/", "categoria": "perfumaria", "ativa": true },
+    { "nome": "ANBA – Agência de Notícias Brasil-Árabe", "url": "https://anba.com.br/tag/perfumaria/feed/", "categoria": "perfumaria", "ativa": true },
+    { "nome": "ANBA – Agência de Notícias Brasil-Árabe", "url": "https://anba.com.br/feed/", "categoria": "auto", "ativa": true },
+    { "nome": "Emirates Woman", "url": "https://emirateswoman.com/beauty/feed/", "categoria": "auto", "ativa": true },
+    { "nome": "Premium Beauty News", "url": "https://www.premiumbeautynews.com/spip.php?page=backend&lang=en", "categoria": "auto", "ativa": true },
+    { "nome": "Now Smell This", "url": "https://www.nstperfume.com/feed/", "categoria": "auto", "ativa": true },
+    { "nome": "ÇaFleureBon", "url": "https://www.cafleurebon.com/feed/", "categoria": "auto", "ativa": true },
+    { "nome": "Fashionista", "url": "https://fashionista.com/feed", "categoria": "auto", "ativa": true },
+    { "nome": "FashionUnited", "url": "https://fashionunited.com/rss-news", "categoria": "auto", "ativa": true },
+    { "nome": "ELLE Brasil", "url": "https://www.elle.com.br/feed", "categoria": "auto", "ativa": true },
+    { "nome": "São Paulo Fashion Week", "url": "https://spfw.com.br/feed/", "categoria": "spfw", "ativa": true }
+  ],
+  "palavras": {
+    "perfumaria": ["perfume árabe", "perfumes árabes", "perfumaria árabe", "arabic perfume", "arabic fragrance", "arabian", "árabe", "oud", "oudh", "attar", "bakhoor", "lattafa", "afnan", "armaf", "al haramain", "rasasi", "ajmal", "swiss arabian", "amouage", "kayali", "maison alhambra", "french avenue", "arabiyat", "ard al zaafaran", "al rehab", "nabeel", "khamrah", "dubai", "emirados", "middle east", "oriente médio", "gulf", "golfo", "saudi", "beautyworld middle east"],
+    "paris": ["paris fashion week", "semana de moda de paris", "pfw", "haute couture", "alta-costura", "fashion week de paris", "desfile em paris"],
+    "spfw": ["spfw", "são paulo fashion week", "sao paulo fashion week"]
+  },
+  "palavras_perfume": ["perfume", "perfum", "fragrance", "fragrância", "fragrancia", "parfum", "scent", "eau de", "oud", "attar", "perfumaria", "perfumer"]
+}

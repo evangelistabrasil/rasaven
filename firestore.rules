@@ -20,6 +20,12 @@ service cloud.firestore {
       allow create, update: if dona() && request.resource.data.foto is string
         && request.resource.data.foto.size() < 1000000;
     }
+    // notícias: gravadas só pelo robô (pela conta de serviço, que não passa por estas regras); o site só lê
+    match /noticias/{id} {
+      allow read: if true;
+      allow write: if false;
+    }
+    // robo_vistos: controle interno do robô, ninguém acessa pelo site
     match /config/{doc} {
       allow read: if true;
       allow write: if dona();

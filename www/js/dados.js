@@ -48,6 +48,13 @@ export async function lerLoja() {
   const s = await f.getDoc(f.doc(f.getFirestore(app), "config", "loja"));
   return s.exists() ? s.data() : {};
 }
+// notícias do robô (as mais novas primeiro)
+export async function lerNoticias(qtd = 60) {
+  if (modoDemo) return [];
+  const f = await base();
+  const s = await f.getDocs(f.query(f.collection(f.getFirestore(app), "noticias"), f.orderBy("data", "desc"), f.limit(qtd)));
+  return s.docs.map(d => ({ id: d.id, ...d.data(), data: tempo(d.data().data) }));
+}
 export async function assinarNewsletter(email) {
   email = String(email || "").trim().toLowerCase();
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) || email.length > 120) throw new Error("E-mail inválido");

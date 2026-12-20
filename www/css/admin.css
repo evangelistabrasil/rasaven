@@ -92,3 +92,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--ouro2);outline-o
 .ed-pe .erro{flex:1 1 100%;text-align:right}
 .aviso-flutuante{position:fixed;left:50%;bottom:24px;transform:translate(-50%,40px);opacity:0;background:var(--tinta);color:#fff;padding:12px 20px;border-radius:8px;z-index:60;transition:.3s;pointer-events:none;max-width:90vw;text-align:center}
 .aviso-flutuante.on{opacity:1;transform:translate(-50%,0)}
+.cx-senha{width:min(460px,100%)}
+.ts-corpo{display:flex;flex-direction:column;gap:14px;padding:20px}
+.ts-corpo .dica{margin:0}
+@media (max-width:560px){.p-acoes{width:100%;justify-content:flex-end}}

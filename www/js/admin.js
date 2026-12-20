@@ -1,5 +1,5 @@
 // Rasaven — painel da dona. Made by Evangelista PS
-import { modoDemo, aoMudarUsuario, entrar, sair, esqueciSenha, lerProdutos, salvarProduto, excluirProduto, alternarProduto,
+import { modoDemo, aoMudarUsuario, entrar, sair, esqueciSenha, trocarSenha, lerProdutos, salvarProduto, excluirProduto, alternarProduto,
   lerLoja, salvarLoja, lerNewsletter, excluirEmail, CATEGORIAS, reais, esc } from "./dados.js";
 import { abrirFoto, tratarFoto, versaoOriginal, preCarregarIA, miniatura } from "./foto-ia.js";
 
@@ -29,7 +29,35 @@ $("#btEsqueci").onclick = async () => {
 };
 $("#btSair").onclick = () => sair();
 
+// ---------- trocar senha (dentro do painel) ----------
+let usuarioAtual = null;
+const camposSenha = ["#tsAtual", "#tsNova", "#tsRepete"];
+function abrirSenha() {
+  camposSenha.forEach(c => { $(c).value = ""; $(c).type = "password"; }); $("#tsVer").checked = false; $("#tsErro").textContent = "";
+  $("#tsEmail").textContent = usuarioAtual && usuarioAtual.email || "";
+  $("#janSenha").hidden = false; document.body.style.overflow = "hidden"; setTimeout(() => $("#tsAtual").focus(), 50);
+}
+const fecharSenha = () => { camposSenha.forEach(c => $(c).value = ""); $("#janSenha").hidden = true; document.body.style.overflow = ""; $("#btSenha").focus(); };
+$("#btSenha").onclick = abrirSenha;
+document.querySelectorAll("[data-fechar-senha]").forEach(b => b.onclick = fecharSenha);
+$("#janSenha").addEventListener("keydown", e => { if (e.key === "Escape") fecharSenha(); });
+$("#tsVer").onchange = e => camposSenha.forEach(c => $(c).type = e.target.checked ? "text" : "password");
+$("#formSenha").addEventListener("submit", async e => {
+  e.preventDefault();
+  const atual = $("#tsAtual").value, nova = $("#tsNova").value, repete = $("#tsRepete").value, erro = $("#tsErro");
+  erro.textContent = "";
+  if (!atual) { erro.textContent = "Digite a senha atual."; return $("#tsAtual").focus(); }
+  if (nova.length < 6) { erro.textContent = "A senha nova precisa ter pelo menos 6 caracteres."; return $("#tsNova").focus(); }
+  if (nova !== repete) { erro.textContent = "As duas senhas novas não são iguais."; return $("#tsRepete").focus(); }
+  if (nova === atual) { erro.textContent = "A senha nova precisa ser diferente da atual."; return $("#tsNova").focus(); }
+  const bt = $("#tsSalvar"); bt.disabled = true; bt.textContent = "Salvando…";
+  try { await trocarSenha(atual, nova); fecharSenha(); toast("Senha trocada! Use a senha nova da próxima vez que entrar."); }
+  catch (err) { erro.textContent = err.message; }
+  bt.disabled = false; bt.textContent = "Salvar senha nova";
+});
+
 aoMudarUsuario(u => {
+  usuarioAtual = u;
   $("#telaEntrar").hidden = !!u; $("#telaPainel").hidden = !u;
   if (u) { carregarProdutos(); setTimeout(preCarregarIA, 1500); }   // já vai baixando a IA enquanto a dona olha a lista
   else setTimeout(() => $("#entEmail").focus(), 50);

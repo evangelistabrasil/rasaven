@@ -84,6 +84,24 @@ export async function sair() {
   if (modoDemo) { usuarioDemo = null; try { sessionStorage.removeItem("rasaven-demo-login"); } catch (e) {} ouvintes.forEach(cb => cb(null)); return; }
   const f = await base(true); await f.signOut(f.getAuth(app));
 }
+// troca a senha de quem está no painel (o Firebase pede a senha atual para confirmar que é a dona)
+export async function trocarSenha(atual, nova) {
+  if (modoDemo) throw new Error("No modo demonstração a senha é fixa: " + SENHA_DEMO);
+  if (String(nova).length < 6) throw new Error("A senha nova precisa ter pelo menos 6 caracteres");
+  const f = await base(true), u = f.getAuth(app).currentUser;
+  if (!u) throw new Error("Entre de novo no painel e tente outra vez");
+  try {
+    await f.reauthenticateWithCredential(u, f.EmailAuthProvider.credential(u.email, atual));
+    await f.updatePassword(u, nova);
+  } catch (e) {
+    const c = e.code || "";
+    if (/invalid-credential|wrong-password/.test(c)) throw new Error("A senha atual está incorreta");
+    if (/weak-password|password-does-not-meet/.test(c)) throw new Error("Senha nova fraca demais. Use pelo menos 6 caracteres, misturando letras e números");
+    if (/too-many-requests/.test(c)) throw new Error("Muitas tentativas. Espere alguns minutos e tente de novo");
+    if (/network/.test(c)) throw new Error("Sem internet. Verifique a conexão");
+    throw new Error("Não foi possível trocar a senha (" + c + ")");
+  }
+}
 export async function esqueciSenha(email) {
   if (modoDemo) throw new Error("No modo demonstração a senha é: " + SENHA_DEMO);
   const f = await base(true); await f.sendPasswordResetEmail(f.getAuth(app), email.trim());
